@@ -1,3 +1,4 @@
+import { programWeekdays } from './exceptionWeek';
 import { waterConsumed, waterGoal } from './hydration';
 import { createNutrition, mealsForDay, setMealConsumed, syncMealRecord } from './nutrition';
 import type { AppData, BlockKey, BlockSummary, DailyLog, WorkoutSession, CardioSession } from './model';
@@ -65,7 +66,7 @@ export function summaries(data:AppData,date:string,clock=Date.now()):Record<Bloc
  const logs=data.hormonalLogs.filter(log=>log.date===date);
  // Registro hormonal: programado às segundas e quintas. Em outros dias só aparece quando há
  // exceção registrada (administração ou conclusão declarada), aberta por Ajustes.
- const hormonalDay=HORMONAL_WEEKDAYS.includes(new Date(date+'T12:00:00Z').getUTCDay())||logs.length>0||!!day.declarations.hormonal;
+ const hormonalDay=programWeekdays(date).some(w=>HORMONAL_WEEKDAYS.includes(w))||logs.length>0||!!day.declarations.hormonal;
  const hormonal=hormonalDay?summary(0,1,logs.length?`${logs.length} administração(ões) registrada(s)`:`Plano informado · ${(data.hormonalProtocol??INFORMED_HORMONAL_PLAN).weeks} semanas`):summary(0,0,'Não programado');
  if(hormonalDay&&logs.length)hormonal.status='Em andamento';
  // ManCare e Cuidado Casa: itens do dia, marcados um a um.

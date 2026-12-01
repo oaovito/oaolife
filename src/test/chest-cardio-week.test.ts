@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { emptyData, makeDay } from '../domain/daily';
+import { emptyData, makeDay, summaries } from '../domain/daily';
+import { routineItems } from '../domain/routines';
+import { programWeekdays } from '../domain/exceptionWeek';
 import { ORIGINAL_PLAN, TRAINING_PLAN_VERSION } from '../domain/plan';
 import { addDays, anchorTrainingCycle, cycleForDate, makeWorkout, schedule, reconcileOpenSessions, weeklyVolume } from '../domain/training';
 import { cardioTarget, reconcileCardioPlan, weekCardioException, weeklyCardio, weeklyCardioTarget } from '../domain/cardio';
@@ -79,5 +81,23 @@ describe('semana de exceção 01/12 a 06/12/2026',()=>{
   expect(reportReleased(data,'2026-11-30','2026-12-05')).toBe(false);
   expect(reportReleased(data,'2026-11-30','2026-12-06')).toBe(true);
   expect(reportReleased(data,'2026-12-07','2026-12-13')).toBe(false);
+ });
+});
+
+// Escolha do proprietário (01/12/2026): registro hormonal e rotinas também andam um dia nesta semana.
+describe('semana de exceção: registro hormonal e rotinas um dia depois',()=>{
+ const ids=(block:'mancare'|'casa',date:string)=>routineItems(block,date).map(i=>i.id);
+ it('hormonal terça e sexta; segunda 07/12 volta normal; quinta 03/12 fora',()=>{
+  const data=emptyData(),status=(d:string)=>summaries(data,d).hormonal.status;
+  expect(['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-10'].map(status))
+   .toEqual(['Não iniciado','Não programado','Não programado','Não iniciado','Não programado','Não programado','Não iniciado','Não iniciado']);
+  expect(programWeekdays('2026-12-04')).toEqual([4]);expect(programWeekdays('2026-12-10')).toEqual([4]);
+ });
+ it('Roupa ter/qui/sáb, Aspirador qua/sex, Barba na segunda 07/12; semana seguinte normal',()=>{
+  expect(['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06'].map(d=>ids('casa',d).filter(i=>i!=='louca'&&i!=='lixo')))
+   .toEqual([['roupa1','roupa2'],['aspirador'],['roupa1','roupa2'],['aspirador'],['roupa1','roupa2'],[]]);
+  expect(ids('mancare','2026-12-06')).toEqual([]);expect(ids('mancare','2026-12-07')).toEqual(['barba']);
+  expect(ids('casa','2026-12-07')).toContain('roupa1');expect(ids('mancare','2026-12-13')).toEqual(['barba']);
+  expect(ids('casa','2026-12-08')).toEqual(['louca','lixo','aspirador']);
  });
 });

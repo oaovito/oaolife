@@ -7,7 +7,8 @@
   plano × meta exibida; meta padrão 2.525 → 2.000 kcal (só quando era o padrão antigo).
 - Cardio rígido: seg, ter, qui, sex, dom × 60 min = 300 min/semana (quarta e sábado sem); velocidade mínima só na esteira.
   Semana de exceção 01–06/12/2026: começa na terça (seg 30/11 fora); treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`),
-  cardio ter, qua, sex, sáb × 75 min (`CARDIO_EXCEPTIONS`, `reconcileCardioPlan`).
+  cardio ter, qua, sex, sáb × 75 min (`CARDIO_EXCEPTIONS`, `reconcileCardioPlan`); hormonal e rotinas um dia depois
+  (`PROGRAM_WEEKDAY_EXCEPTIONS` em `src/domain/exceptionWeek.ts`; Barba seg 07/12).
 - Peito (30/11/2026): Supino haltere inclinado 4 séries abre A1 e A2 no lugar do articulado (peito 22/semana).
 - Plano alimentar de 26/11/2026 (sem azeite/legumes; aveia 30 g nas líquidas): 2.355 kcal / 230 g P.
 - Relatório semanal (Evolução → Relatórios), visão Situação, pesagem de domingo em Hoje.
