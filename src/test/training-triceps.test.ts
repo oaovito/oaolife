@@ -14,12 +14,12 @@ describe('tríceps 3 + 3 + 3',()=>{
   expect(weeklyVolume(1,'full-deload')['Tríceps']).toBe(18);
   expect(weeklyVolume(4,'full-deload')['Tríceps']).toBeLessThan(18);
  });
- it('sessão nova de segunda (A1) já nasce com 3/3/3',()=>{
-  const s=makeWorkout(fixture(),'2026-11-30')!;expect(s.template).toBe('A1');
+ it('sessão nova de A1 (terça 01/12, semana de exceção) já nasce com 3/3/3',()=>{
+  const s=makeWorkout(fixture(),'2026-12-01')!;expect(s.template).toBe('A1');
   expect(s.exercises.filter(e=>e.muscle==='Tríceps').map(e=>[e.id,e.sets.length])).toEqual([['triceps',3],['frances',3],['triceps-seated-dips',3]]);
  });
  it('sessão aberta antiga é reconciliada sem perder séries registradas, e é idempotente',()=>{
-  const data=fixture(),s=makeWorkout(data,'2026-11-30')!;
+  const data=fixture(),s=makeWorkout(data,'2026-12-01')!;
   // Simula a sessão criada no plano anterior: 4 polia (2 feitas), 4 francês, sem dips.
   const polia=s.exercises.find(e=>e.id==='triceps')!,fr=s.exercises.find(e=>e.id==='frances')!;
   const blank=polia.sets[0];
@@ -39,7 +39,7 @@ describe('tríceps 3 + 3 + 3',()=>{
  });
  it('sessões encerradas e datas passadas ficam como foram executadas',()=>{
   const data=fixture(),s=makeWorkout(data,'2026-11-23')!;s.exercises=s.exercises.filter(e=>e.id!=='triceps-seated-dips');
-  const closed=makeWorkout(data,'2026-11-30')!;closed.status='complete';closed.exercises=closed.exercises.filter(e=>e.id!=='triceps-seated-dips');
+  const closed=makeWorkout(data,'2026-12-01')!;closed.status='complete';closed.exercises=closed.exercises.filter(e=>e.id!=='triceps-seated-dips');
   data.sessions.push(s,closed);const snap=JSON.stringify(data.sessions);
   expect(reconcileOpenSessions(data,'2026-11-26')).toBe(false);expect(JSON.stringify(data.sessions)).toBe(snap);
  });

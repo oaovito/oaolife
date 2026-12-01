@@ -72,7 +72,10 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   conclui com a meta do próprio dia; minutos extras não compensam outro dia.
   Velocidade mínima 5,0 km/h só na esteira (`src/domain/cardio.ts`).
   **Exceções pontuais** só por ordem do proprietário, em `CARDIO_EXCEPTIONS` (minutos fixos por data;
-  `reconcileCardioPlan` ajusta dias já criados). 01–06/12/2026: ter, qua, sex, sáb × 60 min; 07/12 volta a regra.
+  `reconcileCardioPlan` ajusta dias já criados).
+- **Semana de exceção 01–06/12/2026 (30/11/2026)**: a semana começa na terça e termina no domingo; segunda 30/11
+  fica fora (sem musculação e sem cardio). Treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`, `training.ts`); cardio
+  ter, qua, sex, sáb × 75 min = 300 (`CARDIO_EXCEPTIONS`). 07/12 volta o calendário fixo.
   **Sem cronômetro (26/11/2026)**: registro por check da meta do dia (`toggleCardioTarget`; na esteira o
   check confirma 5,0 km/h) ou por minutos informados (`recordCardioMinutes`, substitui o total do dia).
   Cronômetros antigos em andamento são encerrados preservando o tempo (`stopCardioTimer`).

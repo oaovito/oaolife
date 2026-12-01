@@ -55,22 +55,23 @@ test('refeições e água continuam corrigíveis, persistentes e acessíveis off
 });
 
 test('campos e conclusão de séries funcionam sem ampliar a página em retrato e paisagem',async({page})=>{
+ await page.clock.install({time:new Date('2026-11-02T12:00:00-03:00')});
  await page.goto('/treino');
  await page.getByRole('button',{name:'Iniciar treino',exact:true}).click();
- const load=page.getByRole('spinbutton',{name:'Carga série 1 Supino vertical',exact:true});
- const reps=page.getByRole('spinbutton',{name:'Repetições série 1 Supino vertical',exact:true});
+ const load=page.getByRole('spinbutton',{name:'Carga série 1 Supino haltere inclinado',exact:true});
+ const reps=page.getByRole('spinbutton',{name:'Repetições série 1 Supino haltere inclinado',exact:true});
  await load.fill('52.5');
  await expect(load).toHaveValue('52.5');
  await reps.fill('12');
  await expect(reps).toHaveValue('12');
- await page.getByLabel('Observações série 1 Supino vertical',{exact:true}).fill('ObservaçãoSemEspaços'.repeat(25));
+ await page.getByLabel('Observações série 1 Supino haltere inclinado',{exact:true}).fill('ObservaçãoSemEspaços'.repeat(25));
  await stableWidth(page);
  await page.setViewportSize({width:700,height:320});
  await stableWidth(page);
- await page.getByRole('button',{name:'Concluir série 1 de Supino vertical',exact:true}).click();
+ await page.getByRole('button',{name:'Concluir série 1 de Supino haltere inclinado',exact:true}).click();
  await page.setViewportSize({width:320,height:700});
  await page.getByText('Séries registradas (1) · Ver e corrigir',{exact:true}).click();
- await page.getByRole('button',{name:'Concluir série 1 de Supino vertical',exact:true}).click();
+ await page.getByRole('button',{name:'Concluir série 1 de Supino haltere inclinado',exact:true}).click();
  await expect(load).toHaveValue('52.5');
  await expect(reps).toHaveValue('12');
  await stableWidth(page);

@@ -9,7 +9,7 @@
 | Alimentação: concluídas saem da lista e são corrigíveis | Implementado e validado | unitário + e2e |
 | Hidratação 4.000 ml configurável | Implementado e validado | e2e (garrafa 600 ml, desfazer, correção, conclusão) |
 | Cardio rígido 5 × 60 min = 300 min/semana | Implementado e validado | unitários (dias fixos, sem compensação, migração, modalidade) + e2e |
-| Cardio: exceções pontuais por data (01–06/12/2026) | Implementado e validado | `chest-cardio-week.test.ts` (dias, reconciliação, relatório) |
+| Semana de exceção 01–06/12/2026 (treino e cardio por data) | Implementado e validado | `chest-cardio-week.test.ts` (dias, reconciliação, relatório) |
 | Postura (hipercifose 4×60 s) | Implementado e validado | e2e (pausa, retomada, reabertura offline) |
 | Registro hormonal | Implementado e validado (sem mudança) | e2e |
 | Evolução (medidas, fotos, gráficos) | Implementado; apenas reestilizado | e2e de layout e axe |

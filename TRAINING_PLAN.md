@@ -52,6 +52,10 @@ A mudança vale no plano (`ORIGINAL_PLAN`), no volume semanal, na recuperação 
 
 A1 e A2 abrem com **Supino haltere inclinado**, 4 séries de 8–12 (kg por halter; referência a definir até o primeiro registro), no lugar do Supino articulado máquina. Em A1 o supino vertical passa a ser o segundo exercício. Peito: 11 séries por sessão, **22 por semana**; 55% nas semanas 4 e 8. Sessões abertas a partir de 30/11 recebem a troca via `reconcileOpenSessions` (o articulado só permanece se já tiver séries registradas). Histórico do articulado preservado.
 
+## Semana de exceção · 01/12 a 06/12/2026
+
+Ordem do proprietário (30/11/2026): a semana começa na terça e termina no domingo. Segunda 30/11 sem musculação; ter A1, qua B1, qui C1, sex A2, sáb B2, dom C2 (`TRAINING_EXCEPTIONS` em `src/domain/training.ts`). Reagendamentos do ciclo continuam prevalecendo. A partir de 07/12 volta o calendário fixo.
+
 ## Regra para mudanças no treino
 
 Toda mudança de exercício ou séries altera `ORIGINAL_PLAN` e `TRAINING_PLAN_VERSION` em `src/domain/plan.ts`. Na abertura do app e na importação de backup, `reconcileOpenSessions` ajusta as sessões abertas de hoje em diante: séries com qualquer dado nunca são removidas, só séries vazias. O ajuste fica registrado uma vez em `adjustments`. Testes e esta página são atualizados no mesmo PR.

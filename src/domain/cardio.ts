@@ -12,14 +12,15 @@ export const CARDIO_DAY_NAMES = 'segunda, terça, quinta, sexta e domingo';
 // fora delas volta a regra semanal. Dias já registrados de hoje em diante são ajustados por reconcileCardioPlan.
 export interface CardioException {id:string;from:string;to:string;days:string;minutes:Record<string,number|null>}
 export const CARDIO_EXCEPTIONS:readonly CardioException[]=[
- // Semana de 01/12 a 06/12/2026 (proprietário, 30/11/2026): os 240 min de terça a domingo passam para
- // terça, quarta, sexta e sábado (60 min cada). Com a segunda (30/11), a semana segue com 300 min.
- {id:'cardio-2026-12-01',from:'2026-12-01',to:'2026-12-06',days:'terça, quarta, sexta e sábado',
-  minutes:{'2026-12-01':60,'2026-12-02':60,'2026-12-03':null,'2026-12-04':60,'2026-12-05':60,'2026-12-06':null}},
+ // Semana de exceção (proprietário, 30/11/2026): começa na terça 01/12 e termina no domingo 06/12; segunda 30/11
+ // fica fora dela. O volume semanal (300 min) vai para terça, quarta, sexta e sábado: 75 min cada.
+ {id:'cardio-2026-12-01',from:'2026-12-01',to:'2026-12-06',days:'terça, quarta, sexta e sábado, 75 min cada',
+  minutes:{'2026-11-30':null,'2026-12-01':75,'2026-12-02':75,'2026-12-03':null,'2026-12-04':75,'2026-12-05':75,'2026-12-06':null}},
 ];
-export function cardioException(date:string):CardioException|null { return CARDIO_EXCEPTIONS.find(x=>date>=x.from&&date<=x.to)??null; }
+// from/to: período exibido; minutes: datas afetadas (podem incluir dias vizinhos que ficam sem cardio).
+export function cardioException(date:string):CardioException|null { return CARDIO_EXCEPTIONS.find(x=>Object.hasOwn(x.minutes,date))??null; }
 export function cardioTarget(date:string):number|null {
- const exception=cardioException(date);if(exception&&date in exception.minutes)return exception.minutes[date];
+ const exception=cardioException(date);if(exception)return exception.minutes[date];
  return CARDIO_MINUTES[new Date(date+'T12:00:00Z').getUTCDay()];
 }
 const weekStartOf=(date:string)=>addDays(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));
@@ -31,7 +32,8 @@ export function reconcileCardioPlan(data:AppData,today:string):boolean {
  const changed:string[]=[];
  for(const day of data.days)if(day.id>=today&&day.cardio.planVersion==='weekly-360'&&day.cardio.status!=='complete'&&day.cardio.planned!==cardioTarget(day.id)){applyCardioPlan(day.cardio,day.id);changed.push(day.id);}
  for(const x of CARDIO_EXCEPTIONS){const marker=`cardio-exception-${x.id}`;
-  if(changed.some(d=>d>=x.from&&d<=x.to)&&!data.adjustments.some(a=>a.id===marker))data.adjustments.push({id:marker,at:now(),kind:'Cardio: exceção da semana',detail:`${x.from} a ${x.to}: ${x.days}. Dias ajustados: ${changed.filter(d=>d>=x.from&&d<=x.to).join(', ')}; tempo registrado preservado.`});}
+  const hit=changed.filter(d=>Object.hasOwn(x.minutes,d));
+  if(hit.length&&!data.adjustments.some(a=>a.id===marker))data.adjustments.push({id:marker,at:now(),kind:'Cardio: exceção da semana',detail:`${x.from} a ${x.to}: ${x.days}. Dias ajustados: ${hit.join(', ')}; tempo registrado preservado.`});}
  return changed.length>0;
 }
 export function cardioSeconds(c:CardioSession,clock=Date.now()) {
