@@ -8,7 +8,14 @@ export function daysBetween(start:string,date:string) { return Math.round((+new 
 export function cycleEnd(cycle:TrainingCycle) {return cycle.end??addDays(cycle.start,83);}
 export function cycleForDate(data:AppData,date:string) { return [...data.cycles].sort((a,b)=>b.start.localeCompare(a.start)).find(c=>date>=c.start && date<=cycleEnd(c)); }
 export const CALENDAR_REFERENCE = { date:'2026-10-17', template:'C2' as const, index:5 };
+// Semana de exceção ordenada pelo proprietário (30/11/2026): a semana começa na terça 01/12 e termina no
+// domingo 06/12 (A1 terça … C2 domingo); segunda 30/11 fica fora dela, sem musculação. 07/12 volta o calendário fixo.
+// Reagendamentos do ciclo (overrides) continuam prevalecendo.
+export const TRAINING_EXCEPTIONS:Readonly<Record<string,SessionName|null>>={
+ '2026-11-30':null,'2026-12-01':'A1','2026-12-02':'B1','2026-12-03':'C1','2026-12-04':'A2','2026-12-05':'B2','2026-12-06':'C2'
+};
 export function weeklyTemplate(date:string):SessionName|null {
+ if(Object.hasOwn(TRAINING_EXCEPTIONS,date))return TRAINING_EXCEPTIONS[date];
  const names:SessionName[]=['A1','B1','C1','A2','B2','C2'];
  const index=((daysBetween(CALENDAR_REFERENCE.date,date)+CALENDAR_REFERENCE.index)%7+7)%7;
  return names[index]??null;

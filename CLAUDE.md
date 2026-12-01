@@ -63,6 +63,7 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   **Toda mudança no treino vale "no coração"**: altera `ORIGINAL_PLAN` e `TRAINING_PLAN_VERSION`
   (`plan.ts`); `reconcileOpenSessions` aplica às sessões abertas de hoje em diante sem remover
   séries com dados; volume, recuperação, relatórios, docs e testes seguem no mesmo PR.
+- **Peito (30/11/2026)**: A1 e A2 abrem com Supino haltere inclinado 4 séries (no lugar do supino articulado máquina) = **22 séries/semana**.
 - **Abdominal máquina (26/11/2026)**: 3 séries no fim de B1, C1, B2 e C2 = **12 séries/semana** (grupo `Abdômen`).
 - **Carga sugerida (26/11/2026)**: baseada nas cargas das últimas 5 semanas; sugere aumentar
   quando a carga vem subindo nas últimas sessões (`loadSuggestion`, TRAINING_PLAN.md).
@@ -70,6 +71,11 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   (5 × 60 = **300 min/semana**); quarta e sábado sem cardio. Cada sessão só
   conclui com a meta do próprio dia; minutos extras não compensam outro dia.
   Velocidade mínima 5,0 km/h só na esteira (`src/domain/cardio.ts`).
+  **Exceções pontuais** só por ordem do proprietário, em `CARDIO_EXCEPTIONS` (minutos fixos por data;
+  `reconcileCardioPlan` ajusta dias já criados).
+- **Semana de exceção 01–06/12/2026 (30/11/2026)**: a semana começa na terça e termina no domingo; segunda 30/11
+  fica fora (sem musculação e sem cardio). Treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`, `training.ts`); cardio
+  ter, qua, sex, sáb × 75 min = 300 (`CARDIO_EXCEPTIONS`). 07/12 volta o calendário fixo.
   **Sem cronômetro (26/11/2026)**: registro por check da meta do dia (`toggleCardioTarget`; na esteira o
   check confirma 5,0 km/h) ou por minutos informados (`recordCardioMinutes`, substitui o total do dia).
   Cronômetros antigos em andamento são encerrados preservando o tempo (`stopCardioTimer`).

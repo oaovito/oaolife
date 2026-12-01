@@ -3,10 +3,10 @@ import { addDays, cycleForDate, schedule } from './training';
 import { summaries, timerSeconds } from './daily';
 import { waterConsumed, waterGoal } from './hydration';
 import { nutritionTotals } from './nutrition';
-import { cardioGoalReached, weeklyCardio, CARDIO_WEEKLY_MINUTES } from './cardio';
+import { cardioGoalReached, cardioTarget, weeklyCardio } from './cardio';
 
-// Relatório semanal (segunda a domingo). Liberado depois do cardio de domingo concluído,
-// ou automaticamente quando a semana termina. Só usa registros reais: ausência ≠ zero.
+// Relatório semanal (segunda a domingo). Liberado depois do cardio de domingo concluído
+// (no domingo sem cardio, por exceção da semana, já no domingo), ou automaticamente quando a semana termina. Só usa registros reais: ausência ≠ zero.
 
 export type ModuleKey='workout'|'meals'|'water'|'cardio'|'mobility'|'despertar'|'mancare'|'casa';
 export const MODULE_LABELS:Record<ModuleKey,string>={workout:'Treino',meals:'Alimentação',water:'Hidratação',cardio:'Cardio',mobility:'Alongamento',despertar:'Despertar 06:00',mancare:'ManCare',casa:'Cuidado Casa'};
@@ -19,7 +19,7 @@ export interface WeekReport {
  adherence:Record<ModuleKey,{done:number;scheduled:number}>;
  overall:number|null; // % das prescrições cumpridas na semana
  kcalAvg:number|null;proteinAvg:number|null;waterAvg:number|null;
- cardioMin:number;cardioSessions:{done:number;total:number};
+ cardioMin:number;cardioPlanned:number;cardioSessions:{done:number;total:number};
  setsDone:number;setsPlanned:number;sessionsDone:number;sessionsPlanned:number;
  weight:number|null;weightDate:string|null;calorieGoal:number;proteinGoal:number;
 }
@@ -29,7 +29,8 @@ const avg=(values:(number|null)[])=>{const v=values.filter((n):n is number=>n!==
 
 export function reportReleased(data:AppData,start:string,today:string,clock=Date.now()){
  const sunday=addDays(start,6);if(today>sunday)return true;if(today<sunday)return false;
- const day=data.days.find(d=>d.id===sunday);return !!day&&cardioGoalReached(day.cardio,clock);
+ const day=data.days.find(d=>d.id===sunday),planned=day?day.cardio.planned:cardioTarget(sunday);if(planned===null)return true;
+ return !!day&&cardioGoalReached(day.cardio,clock);
 }
 
 export function weekReport(data:AppData,start:string,today:string,clock=Date.now()):WeekReport {
@@ -54,7 +55,7 @@ export function weekReport(data:AppData,start:string,today:string,clock=Date.now
  const weighed=data.measurements.filter(m=>m.date>=start&&m.date<=end&&m.weight!==null).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)??null;
  return {start,end,released:reportReleased(data,start,today,clock),days,adherence,overall:scheduled?achieved/scheduled*100:null,
   kcalAvg:avg(days.map(d=>d.kcal)),proteinAvg:avg(days.map(d=>d.protein)),waterAvg:avg(days.map(d=>d.waterMl)),
-  cardioMin:cardio.credited,cardioSessions:cardio.sessions,setsDone,setsPlanned,sessionsDone,sessionsPlanned,
+  cardioMin:cardio.credited,cardioPlanned:cardio.planned,cardioSessions:cardio.sessions,setsDone,setsPlanned,sessionsDone,sessionsPlanned,
   weight:weighed?.weight??null,weightDate:weighed?.date??null,calorieGoal:data.settings.calorieGoal,proteinGoal:data.settings.proteinGoal};
 }
 
@@ -70,7 +71,7 @@ export function reportWeeks(data:AppData,today:string,clock=Date.now()):WeekRepo
 export type Comparable='overall'|'kcalAvg'|'proteinAvg'|'waterAvg'|'cardioMin'|'setsDone'|'weight';
 export const COMPARABLE_LABELS:Record<Comparable,{label:string;unit:string;digits:number}>={
  overall:{label:'Cumprimento do plano',unit:'%',digits:0},kcalAvg:{label:'Calorias por dia',unit:'kcal',digits:0},proteinAvg:{label:'Proteína por dia',unit:'g',digits:0},
- waterAvg:{label:'Água por dia',unit:'ml',digits:0},cardioMin:{label:'Cardio cumprido',unit:`min / ${CARDIO_WEEKLY_MINUTES}`,digits:0},setsDone:{label:'Séries executadas',unit:'séries',digits:0},weight:{label:'Peso de domingo',unit:'kg',digits:1}};
+ waterAvg:{label:'Água por dia',unit:'ml',digits:0},cardioMin:{label:'Cardio cumprido',unit:'min',digits:0},setsDone:{label:'Séries executadas',unit:'séries',digits:0},weight:{label:'Peso de domingo',unit:'kg',digits:1}};
 
 // Compara uma semana com a anterior e com a média de todas as semanas liberadas (histórico).
 export function compareWeek(weeks:WeekReport[],index:number){

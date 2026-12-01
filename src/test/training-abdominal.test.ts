@@ -16,7 +16,7 @@ describe('abdominal máquina 12 séries/semana',()=>{
  });
  it('sessão aberta de hoje em diante recebe o abdominal; registros e sessões passadas ficam intactos; idempotente',()=>{
   const data=fixture();
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05'];
+  const days=['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06'];
   const open=days.map(d=>makeWorkout(data,d)!).find(s=>['B1','C1','B2','C2'].includes(s.template))!;
   open.exercises=open.exercises.filter(e=>e.id!=='abdominal-maquina');open.exercises[0].sets[0]={...open.exercises[0].sets[0],done:true,load:40,reps:10};
   const past=makeWorkout(data,'2026-11-24')!;past.exercises=past.exercises.filter(e=>e.id!=='abdominal-maquina');

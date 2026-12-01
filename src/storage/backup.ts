@@ -1,3 +1,4 @@
+import { reconcileCardioPlan } from '../domain/cardio';
 import { activateHydration } from '../domain/hydration';
 import { activateMobility } from '../domain/mobility';
 import { activateHormonalPlan } from '../domain/hormonal';
@@ -38,7 +39,7 @@ export async function exportBackup(password:string) {
  await mutate('Backup exportado','Arquivo criptografado gerado; confirme o armazenamento externo.',d=>{d.settings.lastBackup=now();});
 }
 export async function restoreBackup(value:z.infer<typeof payload>,expectedRevision:number) {
- const valid=payload.parse(value);activateNutrition(valid.data,today());activateHydration(valid.data,today());activateMobility(valid.data,today());activateMealPlan(valid.data,today());activateHormonalPlan(valid.data);anchorTrainingCycle(valid.data,today());reconcileOpenSessions(valid.data,today());migrateV9(valid.data,today());assertIntegrity(valid.data);
+ const valid=payload.parse(value);activateNutrition(valid.data,today());activateHydration(valid.data,today());activateMobility(valid.data,today());activateMealPlan(valid.data,today());activateHormonalPlan(valid.data);anchorTrainingCycle(valid.data,today());reconcileOpenSessions(valid.data,today());migrateV9(valid.data,today());reconcileCardioPlan(valid.data,today());assertIntegrity(valid.data);
  await db.transaction('rw',db.state,db.audit,db.outbox,async()=>{
  const current=await db.state.get('main');if(!current||current.revision!==expectedRevision)throw Error('Os dados mudaram desde a revisão do backup. Revise novamente antes de restaurar.');
  const revision=valid.outbox.reduce((n,o)=>Math.max(n,o.revision),valid.audit.reduce((n,a)=>Math.max(n,a.revision),current.revision))+1;await db.state.put({id:'main',revision,data:valid.data});await db.audit.clear();await db.outbox.clear();
