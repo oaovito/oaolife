@@ -34,7 +34,7 @@ describe('séries exibidas = séries do plano vigente (bug das 2 séries)',()=>{
   for(const date of ['2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-28'])
    expect(makeWorkout(data,date)!.exercises.some(e=>e.sets.length===2)).toBe(false);
   expect(weeklyVolume(1,'full')).toEqual(weeklyVolume(3,'full'));
-  expect(weeklyVolume(1,'full')['Peito']).toBe(20);expect(weeklyVolume(1,'full')['Costas']).toBe(20);
+  expect(weeklyVolume(1,'full')['Peito']).toBe(22);expect(weeklyVolume(1,'full')['Costas']).toBe(20);
  });
  it('padrão escolhido pelo proprietário: integrais, exceto semanas 4 e 8 de recuperação',()=>{
   expect(emptyData().settings.setPolicy).toBe('full-deload');

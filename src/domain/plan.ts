@@ -1,7 +1,8 @@
 import type { Exercise, Muscle, WorkoutTemplate, TrainingWeek, Meal } from './model';
 const e = (id:string,name:string,muscle:Muscle,sets:number,reps:[number,number],reference:number|null,extra:Partial<Exercise>={}):Exercise => ({ id,name,muscle,sets,reps,reference,mode:'total',compound:false,...extra });
 const vertical=e('supino-vertical','Supino vertical','Peito',3,[6,10],50,{compound:true});
-const articulado=e('supino-articulado','Supino articulado máquina','Peito',3,[8,12],30,{mode:'lado',compound:true});
+// Peito (30/11/2026, proprietário): supino haltere inclinado 4 séries abre A1 e A2, no lugar do supino articulado máquina.
+const inclinado=e('supino-inclinado-halter','Supino haltere inclinado','Peito',4,[8,12],null,{mode:'halter',compound:true});
 const crucifixo=e('crucifixo','Crucifixo máquina','Peito',4,[10,15],65);
 const desenvolvimento=e('desenvolvimento','Desenvolvimento máquina','Deltoide anterior',3,[8,12],25,{mode:'lado',compound:true});
 const lateralBaixa=e('lateral-baixa','Elevação lateral polia baixa','Deltoide lateral',4,[12,15],6,{smallStep:true});
@@ -28,10 +29,10 @@ const extensora=e('extensora','Cadeira extensora','Quadríceps',4,[10,15],85,{sm
 // Abdominal máquina (26/11/2026, proprietário): 12 séries/semana = 3 séries em B1, C1, B2 e C2.
 const abdominal=e('abdominal-maquina','Abdominal máquina','Abdômen',3,[10,15],null);
 const original:WorkoutTemplate[]=[
- {id:'A1',title:'Peito, ombros e tríceps',exercises:[vertical,articulado,{...crucifixo,fst:true},desenvolvimento,lateralBaixa,lateralMedia,triceps,frances,dips]},
+ {id:'A1',title:'Peito, ombros e tríceps',exercises:[inclinado,vertical,{...crucifixo,fst:true},desenvolvimento,lateralBaixa,lateralMedia,triceps,frances,dips]},
  {id:'B1',title:'Costas, posterior de ombro, bíceps e trapézio',exercises:[puxada,remada,smith,posterior,rosca,alternada,encolhimento,abdominal]},
  {id:'C1',title:'Glúteos e posteriores',exercises:[pelvica,abdutora,flexora,romeno,leg,panturrilha,sentado,abdominal]},
- {id:'A2',title:'Peito, ombros e tríceps',exercises:[articulado,{...vertical,reps:[8,12]},crucifixo,desenvolvimento,lateralBaixa,{...lateralMedia,fst:true},triceps,frances,dips]},
+ {id:'A2',title:'Peito, ombros e tríceps',exercises:[inclinado,{...vertical,reps:[8,12]},crucifixo,desenvolvimento,lateralBaixa,{...lateralMedia,fst:true},triceps,frances,dips]},
  {id:'B2',title:'Costas, posterior de ombro, bíceps e trapézio',exercises:[{...puxada,sets:3},{...remada,sets:4},smith,posterior,rosca,alternada,encolhimento,abdominal]},
  {id:'C2',title:'Quadríceps, glúteos e posteriores',exercises:[panturrilha,{...leg,reps:[8,12]},extensora,{...flexora,reps:[10,15]},{...pelvica,sets:3,reps:[10,15]},abdutora,sentado,abdominal]}
 ];
@@ -40,7 +41,7 @@ function freeze<T>(value:T):T { if (value && typeof value==='object') { Object.v
 export const ORIGINAL_PLAN = freeze(original);
 // Versão do plano de treino. Ao mudar o plano, incremente: sessões abertas de hoje em diante
 // são reconciliadas (reconcileOpenSessions), sem perder séries registradas.
-export const TRAINING_PLAN_VERSION='2026-11-26-abdominal';
+export const TRAINING_PLAN_VERSION='2026-11-30-supino-inclinado';
 export const EXERCISES = [...new Map(ORIGINAL_PLAN.flatMap(t=>t.exercises).map(e=>[e.id,e])).values()];
 export const WEEKS:TrainingWeek[] = [
  [0.75,3,4,'Calibração'],[0.85,2,3,'Adaptação'],[1,1,2,'Volume completo'],[0.55,4,5,'Recuperação'],

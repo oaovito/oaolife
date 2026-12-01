@@ -4,7 +4,7 @@ import { compareWeek, MODULE_LABELS, reportWeeks, streak, weekReport, weekStart,
 import { cycleForDate, schedule } from '../domain/training';
 import { WEEKS } from '../domain/plan';
 import { nutritionTotals } from '../domain/nutrition';
-import { CARDIO_SESSION_MINUTES, CARDIO_WEEKLY_MINUTES, CARDIO_DAY_NAMES } from '../domain/cardio';
+import { CARDIO_SESSION_MINUTES, CARDIO_WEEKLY_MINUTES, CARDIO_DAY_NAMES, weekCardioException } from '../domain/cardio';
 import { HORMONAL_WEEKDAYS, makeDay } from '../domain/daily';
 import { Empty, Metric, Panel, formatDate, type PageProps } from './shared';
 
@@ -50,7 +50,7 @@ function WeekDetail({weeks,index}:{weeks:WeekReport[];index:number}){
  return <>
   <Panel className="report-head"><span className="ops-tag">RELATÓRIO · {formatDate(w.start)} A {formatDate(w.end)}</span><div className="metric-grid">
    <Metric label="Cumprimento do plano" value={fmt(w.overall)} unit="%" emphasis/>
-   <Metric label="Cardio cumprido" value={fmt(w.cardioMin)} unit={`/ ${CARDIO_WEEKLY_MINUTES} min`} emphasis/>
+   <Metric label="Cardio cumprido" value={fmt(w.cardioMin)} unit={`/ ${w.cardioPlanned} min`} emphasis/>
    <Metric label="Treinos" value={`${w.sessionsDone}/${w.sessionsPlanned}`} unit={`· ${w.setsDone} séries`}/>
    <Metric label="Peso de domingo" value={fmt(w.weight,1)} unit="kg"/>
   </div></Panel>
@@ -87,7 +87,7 @@ export function WeeklyReports({data,date}:Pick<PageProps,'data'|'date'>){
 // Situação atual do programa: o que está prescrito e como está sendo cumprido.
 export function Overview({data,date}:Pick<PageProps,'data'|'date'>){
  const cycle=cycleForDate(data,date),plan=schedule(cycle,date),week=plan.week?WEEKS[plan.week-1]:null;
- const current=weekReport(data,weekStart(date),date),day=data.days.find(d=>d.id===date)??makeDay(data,date);
+ const current=weekReport(data,weekStart(date),date),day=data.days.find(d=>d.id===date)??makeDay(data,date),exception=weekCardioException(date);
  const n=day.nutrition?.version==='four-meals-1'?day.nutrition:null,totals=nutritionTotals(day);
  const weights=data.measurements.filter(m=>m.weight!==null).sort((a,b)=>a.date.localeCompare(b.date)),last=weights.at(-1)??null,first=weights[0]??null;
  const policy={full:'integrais em todas as semanas','full-deload':'integrais, 55% nas semanas 4 e 8',periodized:'percentual semanal do ciclo'}[data.settings.setPolicy];
@@ -100,7 +100,7 @@ export function Overview({data,date}:Pick<PageProps,'data'|'date'>){
   <Panel><h2>Treino</h2><p>{cycle?<>Semana {plan.week??'—'} de 12{week?` · ${week.goal} · RIR ${week.rir.join('–')}`:''}. Séries: {policy}.</>:'Ciclo não configurado.'}</p><div className="metric-grid"><Metric label="Treinos na semana" value={`${current.sessionsDone}/${current.sessionsPlanned}`}/><Metric label="Séries na semana" value={fmt(current.setsDone)}/><Metric label="Sequência" value={fmt(s('workout'))} unit="treinos"/></div></Panel>
   <Panel><h2>Alimentação</h2><p>Plano de 4 refeições: {fmt(totals?.planned.kcal??null)} kcal e {fmt(totals?.planned.protein??null)} g de proteína por dia. Meta: {fmt(n?.calorieGoal??data.settings.calorieGoal)} kcal · {fmt(n?.proteinGoal??data.settings.proteinGoal)} g.</p><div className="metric-grid"><Metric label="Média na semana" value={fmt(current.kcalAvg)} unit="kcal"/><Metric label="Proteína média" value={fmt(current.proteinAvg)} unit="g"/><Metric label="Sequência" value={fmt(s('meals'))} unit="dias"/></div></Panel>
   <Panel><h2>Hidratação</h2><p>Meta diária de {fmt(data.settings.hydrationTarget)} ml.</p><div className="metric-grid"><Metric label="Média na semana" value={fmt(current.waterAvg)} unit="ml"/><Metric label="Dias cumpridos" value={`${current.adherence.water.done}/${current.adherence.water.scheduled}`}/><Metric label="Sequência" value={fmt(s('water'))} unit="dias"/></div></Panel>
-  <Panel><h2>Cardio</h2><p>{CARDIO_DAY_NAMES}: {CARDIO_SESSION_MINUTES} min cada ({CARDIO_WEEKLY_MINUTES} min/semana).</p><div className="metric-grid"><Metric label="Cumprido na semana" value={fmt(current.cardioMin)} unit={`/ ${CARDIO_WEEKLY_MINUTES} min`}/><Metric label="Sessões" value={`${current.cardioSessions.done}/${current.cardioSessions.total}`}/><Metric label="Sequência" value={fmt(s('cardio'))} unit="sessões"/></div></Panel>
+  <Panel><h2>Cardio</h2><p>{CARDIO_DAY_NAMES}: {CARDIO_SESSION_MINUTES} min cada ({CARDIO_WEEKLY_MINUTES} min/semana).</p>{exception&&<p className="hint">Exceção desta semana ({formatDate(exception.from)} a {formatDate(exception.to)}): {exception.days}, {current.cardioPlanned} min na semana.</p>}<div className="metric-grid"><Metric label="Cumprido na semana" value={fmt(current.cardioMin)} unit={`/ ${current.cardioPlanned} min`}/><Metric label="Sessões" value={`${current.cardioSessions.done}/${current.cardioSessions.total}`}/><Metric label="Sequência" value={fmt(s('cardio'))} unit="sessões"/></div></Panel>
   <Panel><h2>Alongamento</h2><p>Hipercifose 4 × 60 s, todos os dias.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.mobility.done}/${current.adherence.mobility.scheduled}`}/><Metric label="Sequência" value={fmt(s('mobility'))} unit="dias"/></div></Panel>
   <Panel><h2>Despertar 06:00</h2><p>Horário fixo de acordar, todos os dias.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.despertar.done}/${current.adherence.despertar.scheduled}`}/><Metric label="Sequência" value={fmt(s('despertar'))} unit="dias"/></div></Panel>
   <Panel><h2>ManCare</h2><p>Barba aos domingos.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.mancare.done}/${current.adherence.mancare.scheduled}`}/><Metric label="Sequência" value={fmt(s('mancare'))} unit="dias"/></div></Panel>

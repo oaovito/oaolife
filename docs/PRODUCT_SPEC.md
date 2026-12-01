@@ -33,7 +33,7 @@ Não apresentar redução localizada de gordura como mecanismo possível.
   em crucifixo A1 e lateral média A2).
 - Ciclo de 12 semanas iniciado em 23/11/2026 (semana 1). Periodização define RIR.
 - **Séries exibidas = séries prescritas do plano** nas semanas comuns; 55% nas semanas 4 e 8 de recuperação (`setPolicy='full-deload'`, escolha do proprietário).
-  Volume semanal direto: peito 20, costas 20, deltoide lateral 16, bíceps 16, tríceps 18,
+  Volume semanal direto: peito 22 (supino haltere inclinado 4 séries abre A1 e A2 desde 30/11/2026), costas 20, deltoide lateral 16, bíceps 16, tríceps 18,
   panturrilhas 16, glúteos 13, posteriores 11, quadríceps 12.
 - Registro por série (carga, repetições, RIR, técnica, amplitude), carga total/por lado/por halter,
   sugestão a partir da última carga executada, progressão dupla conservadora com desfazer.
@@ -65,7 +65,9 @@ desfazer, histórico, reset à meia-noite local. Não incentiva compensação ab
 
 ### Cardio
 Prescrição **rígida**: segunda, terça, quinta, sexta e domingo, 60 min cada = **300 min/semana**;
-quarta e sábado sem cardio. Cada sessão se cumpre no próprio dia, sem compensação. Cronômetro persistente, registro manual
+quarta e sábado sem cardio. Cada sessão se cumpre no próprio dia, sem compensação.
+Exceções pontuais ordenadas pelo proprietário ficam em `CARDIO_EXCEPTIONS` (`src/domain/cardio.ts`), com minutos fixos por data;
+01/12 a 06/12/2026: terça, quarta, sexta e sábado, 60 min cada (300 min na semana com a segunda). Regra normal de volta em 07/12. Cronômetro persistente, registro manual
 (substituir ou somar), modalidade, velocidade (mínimo 5 km/h só na esteira), PSE e FC opcionais.
 
 ### Postura (hipercifose)
@@ -85,7 +87,7 @@ inventadas (prontidão, recuperação, escores de saúde).
 
 ### Evolução · relatório semanal e situação atual
 - Domingo: pesagem em Hoje. Relatório da semana (seg–dom) liberado após o cardio de domingo
-  ou ao fim da semana; acessível sempre em Evolução → Relatórios.
+  (ou no domingo, quando a semana não tem cardio no domingo por exceção) ou ao fim da semana; acessível sempre em Evolução → Relatórios.
 - Conteúdo: cumprimento do plano por módulo e por dia, gráficos diários (calorias, proteína,
   água, cardio, séries), comparação com a semana anterior e com o histórico (média das semanas
   liberadas; peso contra o primeiro registro). Ausência de registro nunca conta como zero.
