@@ -75,7 +75,9 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   `reconcileCardioPlan` ajusta dias já criados).
 - **Semana de exceção 01–06/12/2026 (30/11/2026)**: a semana começa na terça e termina no domingo; segunda 30/11
   fica fora (sem musculação e sem cardio). Treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`, `training.ts`); cardio
-  ter, qua, sex, sáb × 75 min = 300 (`CARDIO_EXCEPTIONS`). 07/12 volta o calendário fixo.
+  ter, qua, sex, sáb × 75 min = 300 (`CARDIO_EXCEPTIONS`). Registro hormonal e rotinas andam um dia (escolha de 01/12):
+  hormonal ter/sex, Roupa ter/qui/sáb, Aspirador qua/sex, Barba seg 07/12 (`PROGRAM_WEEKDAY_EXCEPTIONS`,
+  `src/domain/exceptionWeek.ts`). 07/12 volta o calendário fixo.
   **Sem cronômetro (26/11/2026)**: registro por check da meta do dia (`toggleCardioTarget`; na esteira o
   check confirma 5,0 km/h) ou por minutos informados (`recordCardioMinutes`, substitui o total do dia).
   Cronômetros antigos em andamento são encerrados preservando o tempo (`stopCardioTimer`).

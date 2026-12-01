@@ -144,7 +144,7 @@ test('ManCare aos domingos e Cuidado Casa todo dia (roupa seg/qua/sex): marcados
 });
 
 test('Aspirador às terças e quintas: Cuidado Casa com três itens cabe acima do menu, sem rolagem horizontal',async({page},info)=>{
- await page.clock.install({time:new Date('2026-12-03T12:00:00-03:00')});await page.goto('/');
+ await page.clock.install({time:new Date('2026-12-10T12:00:00-03:00')});await page.goto('/');
  const casa=page.getByRole('region',{name:/^Cuidado Casa/});await expect(casa).toHaveAttribute('aria-label',/0\/3/);
  for(const name of ['Louça','Lixo','Aspirador'])await expect(casa.getByRole('button',{name,exact:true})).toBeVisible();
  expect(await casa.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);

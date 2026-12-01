@@ -1,3 +1,4 @@
+import { programWeekdays } from './exceptionWeek';
 import type { DailyLog } from './model';
 
 // Blocos de rotina (26/11/2026, proprietário): itens fixos por dia da semana, marcados com um toque.
@@ -27,9 +28,9 @@ export const ROUTINE_BLOCKS:Record<RoutineBlock,{title:string;items:RoutineItem[
  ]},
 };
 export const ROUTINE_KEYS=Object.keys(ROUTINE_BLOCKS) as RoutineBlock[];
-const weekday=(date:string)=>new Date(date+'T12:00:00Z').getUTCDay();
 export function routineItems(block:RoutineBlock,date:string):RoutineItem[]{
- return ROUTINE_BLOCKS[block].items.filter(i=>date>=i.since&&i.weekdays.includes(weekday(date)));
+ const days=programWeekdays(date);
+ return ROUTINE_BLOCKS[block].items.filter(i=>date>=i.since&&i.weekdays.some(w=>days.includes(w)));
 }
 export function routineDone(day:DailyLog|undefined,item:RoutineItem){
  return !!day?.routines[item.id]?.done||(!!item.legacy?.length&&item.legacy.every(k=>!!day?.routines[k]?.done));

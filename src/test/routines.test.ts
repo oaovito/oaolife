@@ -10,8 +10,8 @@ describe('blocos ManCare e Cuidado Casa',()=>{
   expect(routineItems('mancare','2026-11-29').map(i=>i.name)).toEqual(['Barba']);
   for(const d of ['2026-11-26','2026-11-27','2026-11-28','2026-11-30'])expect(routineItems('mancare',d)).toEqual([]);
   for(const d of ['2026-11-28','2026-11-29'])expect(routineItems('casa',d).map(i=>i.name)).toEqual(['Louça','Lixo']);
-  for(const d of ['2026-11-26','2026-12-01','2026-12-03'])expect(routineItems('casa',d).map(i=>i.name)).toEqual(['Louça','Lixo','Aspirador']);
-  for(const d of ['2026-11-27','2026-11-30','2026-12-02'])expect(routineItems('casa',d).map(i=>i.name)).toEqual(['Louça','Lixo','Roupa 1','Roupa 2']);
+  for(const d of ['2026-11-26','2026-12-08','2026-12-10'])expect(routineItems('casa',d).map(i=>i.name)).toEqual(['Louça','Lixo','Aspirador']);
+  for(const d of ['2026-11-27','2026-11-30','2026-12-09'])expect(routineItems('casa',d).map(i=>i.name)).toEqual(['Louça','Lixo','Roupa 1','Roupa 2']);
   expect(routineItems('casa','2026-11-25')).toEqual([]);expect(routineItems('casa','2026-11-24').map(i=>i.name)).toEqual([]);
   const data=emptyData();expect(summaries(data,'2026-11-25').casa.status).toBe('Não programado');expect(summaries(data,'2026-11-30').mancare.status).toBe('Não programado');
  });
@@ -31,7 +31,7 @@ describe('blocos ManCare e Cuidado Casa',()=>{
   expect(summaries(data,day.id).casa).toMatchObject({status:'Em andamento',done:3,total:4});
   toggleRoutine(day,'casa','roupa2','2026-11-30T21:01:00.000Z');expect(summaries(data,day.id).casa.status).toBe('Concluído');
   toggleRoutine(day,'casa','roupa2','2026-11-30T21:02:00.000Z');expect(day.routines.roupa2).toEqual({done:false,at:null});
-  expect(()=>toggleRoutine(makeDay(data,'2026-12-01'),'casa','roupa1','2026-12-01T08:00:00.000Z')).toThrow('fora da rotina');
+  expect(()=>toggleRoutine(makeDay(data,'2026-12-08'),'casa','roupa1','2026-12-08T08:00:00.000Z')).toThrow('fora da rotina');
  });
  it('regressão: etapas antigas da máquina de roupa continuam valendo e não são apagadas',()=>{
   const data=emptyData(),day=makeDay(data,'2026-11-27');data.days.push(day);

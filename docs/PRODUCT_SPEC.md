@@ -68,7 +68,8 @@ Prescrição **rígida**: segunda, terça, quinta, sexta e domingo, 60 min cada 
 quarta e sábado sem cardio. Cada sessão se cumpre no próprio dia, sem compensação.
 Exceções pontuais ordenadas pelo proprietário ficam em `CARDIO_EXCEPTIONS` (`src/domain/cardio.ts`), com minutos fixos por data;
 01/12 a 06/12/2026 (semana de exceção que começa na terça; segunda 30/11 sem cardio): terça, quarta, sexta e sábado, 75 min cada = 300 min.
-Na mesma semana a musculação vai de A1 na terça a C2 no domingo (`TRAINING_EXCEPTIONS`). Regra normal de volta em 07/12. Cronômetro persistente, registro manual
+Na mesma semana a musculação vai de A1 na terça a C2 no domingo (`TRAINING_EXCEPTIONS`); registro hormonal (ter/sex)
+e rotinas da casa e ManCare andam um dia (`PROGRAM_WEEKDAY_EXCEPTIONS`; Barba na segunda 07/12). Regra normal de volta em 07/12. Cronômetro persistente, registro manual
 (substituir ou somar), modalidade, velocidade (mínimo 5 km/h só na esteira), PSE e FC opcionais.
 
 ### Postura (hipercifose)

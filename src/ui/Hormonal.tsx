@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, RotateCcw, Save } from 'lucide-react';
+import { programWeekdays } from '../domain/exceptionWeek';
 import { INFORMED_HORMONAL_PLAN, planForDay, registerHormonalDay } from '../domain/hormonal';
 import { cycleForDate, schedule } from '../domain/training';
 import { ensureDay, mutate } from '../storage/db';
@@ -11,15 +12,15 @@ export function Hormonal({data,date,run,go}:PageProps) {
  const complete=!!data.days.find(day=>day.id===date)?.declarations.hormonal;
  const entries=protocol.entries.filter(e=>week>=e.fromWeek&&week<=e.toWeek);
  const totals=entries.reduce<Record<string,number>>((a,e)=>({...a,[e.substance]:(a[e.substance]??0)+e.doseMg*(e.frequency==='daily'?7:1)}),{});
- const weekday=new Date(date+'T12:00:00Z').getUTCDay(),[model,setModel]=useState(weekday===4?4:1),dayModel=weekday===1||weekday===4?weekday:model;
+ const weekday=new Date(date+'T12:00:00Z').getUTCDay(),programDay=programWeekdays(date).find(w=>w===1||w===4),[model,setModel]=useState<number>(programDay??(weekday===4?4:1)),dayModel=programDay??model;
  const cycleWeek=schedule(cycleForDate(data,date),date).week??1,logWeek=Math.min(protocol.weeks,cycleWeek);
  const items=planForDay(protocol,dayModel,logWeek),logged=data.hormonalLogs.filter(l=>l.date===date);
  const pending=items.filter(e=>!logged.some(l=>l.entryId===e.id));
  const [edit,setEdit]=useState(false);
  const save=(doses:{entryId:string;doseMg:number}[])=>run(()=>mutate('Registrar aplicação do dia',date,d=>{d.hormonalProtocol??=structuredClone(INFORMED_HORMONAL_PLAN);if(date>today())throw Error('Use a data real, sem registrar administrações futuras.');registerHormonalDay(d,date,logWeek,doses,uid,now());ensureDay(d,date).declarations.hormonal={at:now(),note:'Aplicação do dia registrada.'};}),'Aplicação registrada.').then(ok=>{if(ok)setEdit(false);});
  return <><PageTitle eyebrow="PROTOCOLO" title="Registro hormonal" back={()=>go('home')}><p>Segunda e quinta, conforme o plano informado. Registro com um toque; edite só quando houver exceção.</p></PageTitle>
- <Panel className="hormonal-quick"><h2>{weekday===1||weekday===4?`${weekdays[weekday]} · aplicação do dia`:'Exceção · fora de segunda e quinta'}</h2>
-  {!(weekday===1||weekday===4)&&<Field label="Modelo da aplicação"><select value={model} onChange={e=>setModel(Number(e.target.value))}><option value={1}>Modelo de segunda</option><option value={4}>Modelo de quinta</option></select></Field>}
+ <Panel className="hormonal-quick"><h2>{programDay===undefined?'Exceção · fora de segunda e quinta':programDay===weekday?`${weekdays[weekday]} · aplicação do dia`:`${weekdays[weekday]} · aplicação do dia (modelo de ${weekdays[programDay].toLowerCase()}, semana de exceção)`}</h2>
+  {programDay===undefined&&<Field label="Modelo da aplicação"><select value={model} onChange={e=>setModel(Number(e.target.value))}><option value={1}>Modelo de segunda</option><option value={4}>Modelo de quinta</option></select></Field>}
   <ul className="dose-list">{items.map(e=>{const l=logged.find(v=>v.entryId===e.id);return <li key={e.id}><span>{e.substance}</span><strong className="num">{l?l.doseMg:e.doseMg} mg</strong>{l&&<Check size={16} aria-label="Registrado"/>}</li>;})}</ul>
   {date<=today()&&pending.length>0&&!edit&&<div className="button-row"><button className="primary completion-button" onClick={()=>save(pending.map(e=>({entryId:e.id,doseMg:e.doseMg})))}><Check size={20} aria-hidden="true"/>Registrar aplicação</button><button className="secondary" onClick={()=>setEdit(true)}>Ajustar doses</button></div>}
   {edit&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void save(pending.filter(v=>f.get(`use-${v.id}`)==='on').map(v=>({entryId:v.id,doseMg:Number(String(f.get(`dose-${v.id}`)).replace(',','.'))})));}}>{pending.map(e=><div key={e.id} className="dose-edit"><label><input type="checkbox" name={`use-${e.id}`} defaultChecked/>{e.substance}</label><Field label={`${e.substance} (mg)`}><input name={`dose-${e.id}`} type="text" inputMode="decimal" defaultValue={e.doseMg} required/></Field></div>)}<div className="button-row"><button className="primary">Salvar aplicação</button><button type="button" className="secondary" onClick={()=>setEdit(false)}>Cancelar</button></div></form>}
