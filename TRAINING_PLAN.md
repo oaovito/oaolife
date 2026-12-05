@@ -56,6 +56,19 @@ A1 e A2 abrem com **Supino haltere inclinado**, 4 séries de 8–12 (kg por halt
 
 Ordem do proprietário (30/11/2026): a semana começa na terça e termina no domingo. Segunda 30/11 sem musculação; ter A1, qua B1, qui C1, sex A2, sáb B2, dom C2 (`TRAINING_EXCEPTIONS` em `src/domain/training.ts`). Reagendamentos do ciclo continuam prevalecendo. A partir de 07/12 volta o calendário fixo.
 
+## Semana 1 em 06/12/2026
+
+Ordem do proprietário (05/12/2026): a semana 1 começa no domingo 06/12/2026. O ciclo de 23/11 termina em 05/12 com o que foi executado (sessões encerradas intactas). Novo ciclo `training-anchor-2026-12-06` (`TRAINING_ANCHOR_DEC`, `anchorTrainingCycle`): semanas de 7 dias contadas a partir de 06/12, então cada semana vai de domingo a sábado; como domingo é descanso no calendário fixo, as sessões de cada semana são as de segunda a sábado, e a semana 1 ainda inclui o C2 de 06/12 (último dia da semana de exceção).
+
+| Semana | Datas | Séries (`full-deload`) |
+|---|---|---|
+| 1 | 06–12/12/2026 | 100% |
+| 4 | 27/12/2026–02/01/2027 | 55% (recuperação) |
+| 8 | 24–30/01/2027 | 55% (recuperação) |
+| 12 | 21–27/02/2027 | 100% |
+
+Sessões abertas de 06/12 em diante recebem a semana nova sem perder séries registradas. Migração idempotente, aplicada na abertura do app.
+
 ## Regra para mudanças no treino
 
 Toda mudança de exercício ou séries altera `ORIGINAL_PLAN` e `TRAINING_PLAN_VERSION` em `src/domain/plan.ts`. Na abertura do app e na importação de backup, `reconcileOpenSessions` ajusta as sessões abertas de hoje em diante: séries com qualquer dado nunca são removidas, só séries vazias. O ajuste fica registrado uma vez em `adjustments`. Testes e esta página são atualizados no mesmo PR.

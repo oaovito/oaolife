@@ -73,6 +73,9 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   Velocidade mínima 5,0 km/h só na esteira (`src/domain/cardio.ts`).
   **Exceções pontuais** só por ordem do proprietário, em `CARDIO_EXCEPTIONS` (minutos fixos por data;
   `reconcileCardioPlan` ajusta dias já criados).
+- **Ciclo (05/12/2026)**: semana 1 começa em **06/12/2026** (`TRAINING_ANCHOR_DEC`, `training.ts`); semanas de 7 dias
+  a partir desse domingo; recuperação nas semanas 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O contador de dias
+  cumpridos não reinicia.
 - **Semana de exceção 01–06/12/2026 (30/11/2026)**: a semana começa na terça e termina no domingo; segunda 30/11
   fica fora (sem musculação e sem cardio). Treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`, `training.ts`); cardio
   ter, qua, sex, sáb × 75 min = 300 (`CARDIO_EXCEPTIONS`). Registro hormonal e rotinas andam um dia (escolha de 01/12):
