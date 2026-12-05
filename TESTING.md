@@ -197,3 +197,10 @@ regressão de interface aprovados. Auditoria de produção sem vulnerabilidades.
 - Playwright: 87 cenários aprovados (projetos `iPhone` e `desktop`, Chromium). WebKit roda na CI.
 - Sem o Chromium da versão do Playwright instalado: `PW_CHROMIUM=/caminho/do/chrome npm run test:e2e`.
 - Auditoria axe WCAG 2 A/AA sem violações (tema escuro e claro, nove páginas).
+
+## Semana 1 em 06/12/2026 · 05/12/2026
+
+- `src/test/training-week-dec06.test.ts`: numeração das 12 semanas desde 06/12, recuperação nas semanas 4 e 8,
+  C2 da semana de exceção como dia 1, sessões encerradas até 05/12 intactas, sessão aberta de 06/12 ajustada sem
+  perder séries, migração idempotente em banco existente. Expectativas de `training-week23` e `load-suggestion`
+  atualizadas para o novo calendário.

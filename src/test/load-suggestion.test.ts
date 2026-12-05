@@ -36,8 +36,8 @@ describe('carga sugerida pelas últimas 5 semanas',()=>{
   expect(loadSuggestion(d,ex,'2026-12-01').load).toBe(30);
  });
  it('semana de recuperação mantém a carga',()=>{
-  const d=fixture();log(d,'2026-12-01',[30]);log(d,'2026-12-07',[32.5]);
-  expect(loadSuggestion(d,ex,'2026-12-14')).toMatchObject({load:32.5,basis:'Semana de recuperação: manter a última carga.'});
+  const d=fixture();log(d,'2026-12-14',[30]);log(d,'2026-12-21',[32.5]);
+  expect(loadSuggestion(d,ex,'2026-12-28')).toMatchObject({load:32.5,basis:'Semana de recuperação: manter a última carga.'});
  });
  it('sessão nova já nasce com a carga sugerida',()=>{
   const d=fixture();log(d,'2026-11-23',[30]);log(d,'2026-11-26',[32.5]);
