@@ -7,9 +7,14 @@ snapshots em `domain/nutrition.ts`:
 | Refeição | Ingredientes |
 | --- | --- |
 | Café | Grego natural 200 g, leite desnatado 300 ml, leite em pó desnatado 40 g, aveia 30 g |
-| Almoço | Frango grelhado 200 g, arroz branco cozido 250 g |
+| Almoço | Frango grelhado 200 g, arroz branco cozido 200 g |
 | Lanche | Grego natural 200 g, leite desnatado 300 ml, leite em pó desnatado 40 g, aveia 30 g |
-| Jantar | Patinho grelhado 180 g, arroz branco cozido 200 g |
+| Jantar | Patinho grelhado 180 g, arroz branco cozido 250 g |
+
+Desde 06/12/2026 (`FOUR_MEAL_PLAN`, `MEAL_PLAN_SINCE`): o jantar, última refeição antes de dormir,
+tem o maior volume de arroz; os totais do dia não mudaram (2.355 kcal / 230 g P). Dias até 05/12
+mantêm o plano de 26/11 (`FOUR_MEAL_PLAN_2611`: almoço com 250 g, jantar com 200 g). Dias de 06/12
+em diante criados antes da atualização passam ao plano novo só se nenhuma refeição foi registrada.
 
 Carnes/arroz/legumes são pesados preparados; aveia e pó são secos. As vitaminas
 são batidas, com opcionais descritos na interface. Não há whey, feijão, banana,

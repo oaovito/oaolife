@@ -6,6 +6,7 @@
 | Musculação: séries do plano | Implementado e validado | `v9-regression.test.ts` (12 semanas × 6 sessões) + e2e |
 | Musculação: registro, histórico, progressão | Implementado e validado | testes existentes + e2e |
 | Alimentação: plano 21/11/2026 e cálculos TACO/TBCA | Implementado e validado | testes por refeição e total; e2e |
+| Rotina do dia de 06/12/2026 (refeições 06:30/11:30/15:00/19:00; arroz maior na última) | Implementado e validado | `daily-schedule.test.ts` + e2e `routine.spec.ts` |
 | Alimentação: concluídas saem da lista e são corrigíveis | Implementado e validado | unitário + e2e |
 | Hidratação 4.000 ml configurável | Implementado e validado | e2e (garrafa 600 ml, desfazer, correção, conclusão) |
 | Cardio rígido 5 × 60 min = 300 min/semana | Implementado e validado | unitários (dias fixos, sem compensação, migração, modalidade) + e2e |

@@ -104,7 +104,7 @@ export function removeFruit(day:DailyLog,id:string) {
 }
 export function clearFruitPlan(day:DailyLog) {const n=current(day);n.fruitPlan=null;n.plan[3].foods=[];}
 export function refreshNutritionPlan(day:DailyLog,data:NutritionData) {
- const n=day.nutrition;if(!n)return;if(n.version==='four-meals-1'){const base=createNutrition(data);n.plan=base.plan;return;}if(n.version!=='five-meals-2')return;
+ const n=day.nutrition;if(!n)return;if(n.version==='four-meals-1'){const base=createNutrition(data,day.id,OFFICIAL_MEAL_PLANS.find(p=>isPlanLayout(n.plan,p))??mealPlanFor(day.id));n.plan=base.plan;return;}if(n.version!=='five-meals-2')return;
  const checks=structuredClone(day.meals),times=[...day.mealTimes];
  const base=createFiveMealNutrition(data,n.protein);n.plan[0]=base.plan[0];
  chooseProtein(day,n.lunchProtein,data,1);chooseProtein(day,n.protein,data,4);chooseChocolate(day,n.chocolate,data,n.chocolateGrams);
@@ -134,18 +134,30 @@ export function activateNutrition(data:AppData,date:string) {
  const day=data.days.find(d=>d.id===date);if(!day||day.nutrition?.version==='four-meals-1')return;
  if(day.nutrition)day.archivedNutrition.push({nutrition:structuredClone(day.nutrition),meals:structuredClone(day.meals),mealTimes:[...day.mealTimes],declaration:day.declarations.meals??null});
  else day.previousNutrition??={meals:structuredClone(day.meals),mealTimes:[...day.mealTimes],declaration:day.declarations.meals??null};
- day.nutrition=createNutrition(data);day.meals=MEALS.map(m=>m.foods.map(()=>false));day.mealTimes=Array(4).fill(null);delete day.declarations.meals;
+ day.nutrition=createNutrition(data,day.id);day.meals=MEALS.map(m=>m.foods.map(()=>false));day.mealTimes=Array(4).fill(null);delete day.declarations.meals;
 }
 
-// Plano alimentar vigente (26/11/2026): sem azeite e legumes no almoço e no jantar; aveia 30 g
+// Plano alimentar (26/11/2026): sem azeite e legumes no almoço e no jantar; aveia 30 g
 // nas duas refeições líquidas. O plano de 21/11/2026 fica nos registros dos dias em que valeu.
 // DADO PESSOAL: plano alimentar individual. Migrar para repositório privado (docs/PERSONAL_DATA_INVENTORY.md).
+// Vigente desde 06/12/2026 (proprietário, 05/12/2026): a última refeição antes de dormir (Refeição 4) tem o
+// maior volume de arroz. O arroz das sólidas foi trocado (250 g ↔ 200 g); alimentos e totais diários iguais.
 export const FOUR_MEAL_PLAN:[keyof typeof DEFAULT_REFERENCES,number][][]=[
+ [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',30]],
+ [['chicken',200],['plainRice',200]],
+ [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',30]],
+ [['beef',180],['plainRice',250]],
+];
+export const MEAL_PLAN_SINCE='2026-12-06';
+// DADO PESSOAL: plano alimentar individual (26/11 a 05/12/2026). Migrar para repositório privado (docs/PERSONAL_DATA_INVENTORY.md).
+export const FOUR_MEAL_PLAN_2611:[keyof typeof DEFAULT_REFERENCES,number][][]=[
  [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',30]],
  [['chicken',200],['plainRice',250]],
  [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',30]],
  [['beef',180],['plainRice',200]],
 ];
+// Plano oficial de uma data (sem data: o vigente).
+export const mealPlanFor=(date?:string)=>date!==undefined&&date<MEAL_PLAN_SINCE?FOUR_MEAL_PLAN_2611:FOUR_MEAL_PLAN;
 // DADO PESSOAL: plano alimentar individual (21/11). Migrar para repositório privado (docs/PERSONAL_DATA_INVENTORY.md).
 export const FOUR_MEAL_PLAN_2111:[keyof typeof DEFAULT_REFERENCES,number][][]=[
  [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',50]],
@@ -153,23 +165,30 @@ export const FOUR_MEAL_PLAN_2111:[keyof typeof DEFAULT_REFERENCES,number][][]=[
  [['greekNatural',200],['skimMilk',300],['skimPowder',40],['oats',30]],
  [['beef',180],['plainRice',200],['vegetables',150],['oliveOil',5]],
 ];
+export const OFFICIAL_MEAL_PLANS=[FOUR_MEAL_PLAN,FOUR_MEAL_PLAN_2611,FOUR_MEAL_PLAN_2111];
 const layout=(plan:{foods:{key:string;quantity:number|null}[]}[])=>JSON.stringify(plan.map(m=>m.foods.map(f=>[f.key,f.quantity])));
 export const isPlanLayout=(plan:{foods:{key:string;quantity:number|null}[]}[],ref:typeof FOUR_MEAL_PLAN)=>layout(plan)===JSON.stringify(ref);
 // Troca o plano de 21/11 pelo vigente nos dias de hoje em diante. Refeições já consumidas
 // mantêm o registro (snapshot) do que foi comido; as demais passam ao plano novo. Idempotente.
+// Plano de 06/12/2026: dias de 06/12 em diante ainda no plano de 26/11 passam ao vigente se nenhuma
+// refeição foi registrada (evita somar 250 g de arroz duas vezes no mesmo dia).
 export function activateMealPlan(data:AppData,date:string):boolean {
  let changed=false;
  for(const day of data.days){
-  const n=day.nutrition;if(day.id<date||n?.version!=='four-meals-1'||!isPlanLayout(n.plan,FOUR_MEAL_PLAN_2111))continue;
-  const next=createNutrition(data).plan;
-  n.plan=next;
-  next.forEach((m,i)=>{if(!n.consumed[i])day.meals[i]=m.foods.map(()=>false);});
-  changed=true;
+  const n=day.nutrition;if(day.id<date||n?.version!=='four-meals-1')continue;
+  const target=mealPlanFor(day.id);
+  if(isPlanLayout(n.plan,FOUR_MEAL_PLAN_2111)){
+   const next=createNutrition(data,day.id).plan;
+   n.plan=next;
+   next.forEach((m,i)=>{if(!n.consumed[i])day.meals[i]=m.foods.map(()=>false);});
+   changed=true;
+  }else if(target===FOUR_MEAL_PLAN&&isPlanLayout(n.plan,FOUR_MEAL_PLAN_2611)&&!n.consumed.some(Boolean)&&!day.meals.some(m=>m.some(Boolean))){
+   n.plan=createNutrition(data,day.id).plan;changed=true;
+  }
  }
  return changed;
 }
-export function createNutrition(data:NutritionData):import('./nutritionSchema').FourMealNutritionDay {
- const keys=FOUR_MEAL_PLAN;
+export function createNutrition(data:NutritionData,date?:string,keys=mealPlanFor(date)):import('./nutritionSchema').FourMealNutritionDay {
  return {version:'four-meals-1',calorieGoal:data.settings?.calorieGoal??2000,proteinGoal:data.settings?.proteinGoal??190,protein:'beef',plan:keys.map((foods,i)=>({title:MEALS[i].title,foods:foods.map(([key,quantity],j)=>serving(data,key,quantity,MEALS[i].foods[j]))})),consumed:Array(4).fill(null)};
 }
 export function knownNutrients(meals:MealSnapshot[]):Nutrients {
