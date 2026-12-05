@@ -38,14 +38,18 @@ Não apresentar redução localizada de gordura como mecanismo possível.
 - Registro por série (carga, repetições, RIR, técnica, amplitude), carga total/por lado/por halter,
   sugestão a partir da última carga executada, progressão dupla conservadora com desfazer.
 
-### Alimentação — plano de 26/11/2026 (ativo)
-| Refeição | Itens | kcal | P | C | G |
-|---|---|---:|---:|---:|---:|
-| 1 · líquida | 200 g iogurte grego natural · 300 ml leite desnatado · 40 g leite em pó · 30 g aveia | 549,7 | 45,0 | 62,4 | 13,5 |
-| 2 · sólida | 200 g frango · 250 g arroz | 620,0 | 70,5 | 70,3 | 5,4 |
-| 3 · líquida | 200 g iogurte grego natural · 300 ml leite desnatado · 40 g leite em pó · 30 g aveia | 549,7 | 45,0 | 62,4 | 13,5 |
-| 4 · sólida | 180 g patinho · 200 g arroz | 635,8 | 69,8 | 56,2 | 13,9 |
-| **Total** | | **2.355,2** | **230,3** | **251,3** | **46,4** |
+### Alimentação — plano de 06/12/2026 (ativo)
+| Refeição | Horário | Itens | kcal | P | C | G |
+|---|---|---|---:|---:|---:|---:|
+| 1 · líquida | 06:30 | 200 g iogurte grego natural · 300 ml leite desnatado · 40 g leite em pó · 30 g aveia | 549,7 | 45,0 | 62,4 | 13,5 |
+| 2 · sólida | 11:30 | 200 g frango · 200 g arroz | 556,0 | 69,2 | 56,2 | 5,3 |
+| 3 · líquida | 15:00 | 200 g iogurte grego natural · 300 ml leite desnatado · 40 g leite em pó · 30 g aveia | 549,7 | 45,0 | 62,4 | 13,5 |
+| 4 · sólida | 19:00 | 180 g patinho · 250 g arroz | 699,8 | 71,1 | 70,3 | 14,0 |
+| **Total** | | | **2.355,2** | **230,3** | **251,3** | **46,4** |
+
+A última refeição antes de dormir (21:00) tem o maior volume de arroz (ordem do proprietário, 05/12/2026):
+o arroz das sólidas foi trocado (250 g ↔ 200 g), com totais diários iguais. Plano de 26/11/2026
+(frango 200 g + arroz 250 g; patinho 180 g + arroz 200 g) permanece nos dias até 05/12.
 
 Plano anterior (21/11/2026, 2.637 kcal: aveia 50 g na refeição 1, legumes e azeite nas sólidas)
 permanece registrado nos dias em que valeu.

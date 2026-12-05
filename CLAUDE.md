@@ -50,6 +50,8 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   quantidades fixas em `FOUR_MEAL_PLAN` (`nutrition.ts`). Líquidas: iogurte grego
   200 g, leite desnatado 300 ml, leite em pó 40 g, **aveia 30 g**. Sólidas só
   carne + arroz (**sem azeite e sem legumes**). Sem whey, feijão, banana, morango.
+  **Desde 06/12/2026** a Refeição 4 (última antes de dormir) tem o maior arroz: frango 200 g + arroz 200 g;
+  patinho 180 g + arroz 250 g (`FOUR_MEAL_PLAN`; dias até 05/12 em `FOUR_MEAL_PLAN_2611`).
   Totais TACO/TBCA: **2.355 kcal / 230 g proteína**. Meta solicitada ~2.000 kcal.
   Plano de 21/11 (2.637 kcal) permanece nos dias em que valeu (`FOUR_MEAL_PLAN_2111`).
   A divergência é exibida; **nunca** alterar quantidades para "fechar" a meta.
@@ -84,14 +86,17 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Despertar 06:00 (desde 27/11/2026)**: item diário do bloco `despertar` (`routines.ts`); em Hoje é a
   próxima ação enquanto pendente (um toque confirma), sem card extra. Conta no dia cumprido.
 - **Hidratação**: meta configurável (padrão 4.000 ml; garrafa 500 ml = 8).
-- **Rotina do dia (26/11/2026)**: alimentação e hidratação com horários fixos (`src/domain/dailySchedule.ts`,
-  tela `/rotina`): 8 × 500 ml de água (06:00 … 19:30) e 4 refeições (07:00 líquida, 11:30 sólida, 14:00
-  líquida, 18:30 sólida). Status vem dos registros do dia (água em `hydration.entries` com id `rotina:<item>`,
+- **Rotina do dia (desde 06/12/2026; ordem de 05/12)**: acorda 06:00, dorme 21:00. Alimentação e hidratação com
+  horários fixos (`src/domain/dailySchedule.ts`, tela `/rotina`): 4 refeições (06:30 líquida, 11:30 sólida,
+  15:00 líquida, **19:00 sólida = última, maior arroz**) e 8 × 500 ml de água (06:00, 08:30, 09:30, 11:00, 13:00,
+  14:30, 16:30, 18:00). Dias até 05/12 mantêm a rotina de 26/11 (`SCHEDULE_2611`: 07:00, 11:30, 14:00, 18:30; água
+  12:15 etc.; `SCHEDULE_SINCE`, `scheduleForDate`). `activateDailySchedule` troca uma vez a rotina padrão antiga
+  pela nova (marcador `rotina-2026-12-06`); rotina personalizada não é sobrescrita.
+  Status vem dos registros do dia (água em `hydration.entries` com id `rotina:<item>`,
   refeição em `meals`); a meia-noite recomeça sem apagar histórico. Editável em `settings.dailySchedule`
-  (horário, volume, tipo; sempre 4 refeições). **Sem notificações** (decisão do proprietário).
+  (horário, volume, tipo; sempre 4 refeições; vale de 06/12 em diante). **Sem notificações** (decisão do proprietário).
   **Treino às 08:00** (`TRAINING_TIME`) nos dias com musculação. **Cardio** domingo 09:00, demais dias 10:00
-  (`cardioTime`); **Refeição 2 às 11:30 todos os dias, inclusive domingo** (27/11/2026; `MEAL2_TIME`, `scheduleForDate`),
-  água no mesmo horário vai ao meio do intervalo seguinte (11:30 → 12:15).
+  (`cardioTime`).
 - **Postura**: hipercifose 4 × 60 s, 60 s de descanso, **todos os dias** (inclusive
   domingo; sem configuração de dias). **Sem cronômetro** (26/11/2026): o usuário marca cada série
   (`toggleMobilitySet`); cronômetros antigos em andamento são encerrados preservando o tempo.

@@ -60,7 +60,15 @@ export const scheduleItemSchema=z.object({
 export type ScheduleItem=z.infer<typeof scheduleItemSchema>;
 const water=(id:string,t:string,ml=500):ScheduleItem=>({id,time:t,kind:'water',ml});
 const meal=(id:string,t:string):ScheduleItem=>({id,time:t,kind:'meal',ml:null});
+// Rotina vigente desde 06/12/2026 (proprietário, 05/12/2026): acorda 06:00, dorme 21:00, treino 08:00 e
+// cardio 10:00 (domingo 09:00). Refeição 4 (a de maior arroz) às 19:00, 2 h antes de dormir; última água 18:00.
 export const DEFAULT_SCHEDULE:ScheduleItem[]=[
+ water('agua-0600','06:00'),meal('refeicao-1','06:30'),water('agua-0830','08:30'),water('agua-0930','09:30'),
+ water('agua-1100','11:00'),meal('refeicao-2','11:30'),water('agua-1300','13:00'),water('agua-1430','14:30'),
+ meal('refeicao-3','15:00'),water('agua-1630','16:30'),water('agua-1800','18:00'),meal('refeicao-4','19:00'),
+];
+// Rotina de 26/11/2026, válida até 05/12/2026 (dias anteriores a SCHEDULE_SINCE).
+export const SCHEDULE_2611:ScheduleItem[]=[
  water('agua-0600','06:00'),meal('refeicao-1','07:00'),water('agua-0830','08:30'),water('agua-0930','09:30'),
  meal('refeicao-2','10:30'),water('agua-1130','11:30'),water('agua-1300','13:00'),meal('refeicao-3','14:00'),
  water('agua-1530','15:30'),water('agua-1700','17:00'),meal('refeicao-4','18:30'),water('agua-1930','19:30'),

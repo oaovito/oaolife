@@ -11,6 +11,9 @@
   (`PROGRAM_WEEKDAY_EXCEPTIONS` em `src/domain/exceptionWeek.ts`; Barba seg 07/12).
 - Peito (30/11/2026): Supino haltere inclinado 4 séries abre A1 e A2 no lugar do articulado (peito 22/semana).
 - Plano alimentar de 26/11/2026 (sem azeite/legumes; aveia 30 g nas líquidas): 2.355 kcal / 230 g P.
+- Rotina de 06/12/2026 (ordem de 05/12; acorda 06:00, dorme 21:00): refeições 06:30, 11:30, 15:00, 19:00; água 06:00,
+  08:30, 09:30, 11:00, 13:00, 14:30, 16:30, 18:00. Refeição 4 (última) com o maior arroz: arroz das sólidas trocado
+  (200 g almoço / 250 g jantar), totais iguais. Dias até 05/12 mantêm rotina e plano de 26/11 (`SCHEDULE_2611`, `FOUR_MEAL_PLAN_2611`).
 - Relatório semanal (Evolução → Relatórios), visão Situação, pesagem de domingo em Hoje.
 - Registro hormonal seg/qui pré-preenchido, exceções em Ajustes; Hoje oculta blocos fora do programa.
 - Alongamento para hipercifose diário (todos os dias); tutorial de instalação no iPhone removido de Ajustes.
