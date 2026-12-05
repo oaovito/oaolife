@@ -118,32 +118,45 @@ function anchorPreviousTrainingCycle(data:AppData,date:string):boolean {
 // A new explicit start does not rewrite the completed weeks before November 23.
 export const TRAINING_ANCHOR='2026-11-23';
 const TRAINING_MARKER='training-anchor-2026-11-23';
+// Semana 1 em 06/12/2026 (proprietário, 05/12/2026): novo ciclo de 12 semanas a partir do domingo 06/12
+// (C2 da semana de exceção é o dia 1). Semanas contam 7 dias a partir do início; recuperação nas semanas
+// 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O ciclo de 23/11 termina em 05/12 com o que foi executado.
+export const TRAINING_ANCHOR_DEC='2026-12-06';
+const TRAINING_MARKER_DEC='training-anchor-2026-12-06';
 export function trainingAnchorPending(data:AppData,date:string) {
- return (date>=PREVIOUS_TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id==='training-anchor-2026-11-02'))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER));
+ return (date>=PREVIOUS_TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id==='training-anchor-2026-11-02'))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER_DEC));
 }
 export function anchorTrainingCycle(data:AppData,date:string):boolean {
  const previousChanged=anchorPreviousTrainingCycle(data,date);
- if(date<TRAINING_ANCHOR||data.adjustments.some(a=>a.id===TRAINING_MARKER))return previousChanged;
- const future=data.cycles.filter(c=>c.start>TRAINING_ANCHOR).sort((a,b)=>a.start.localeCompare(b.start))[0];
- const end=future&&future.start<=addDays(TRAINING_ANCHOR,83)?addDays(future.start,-1):addDays(TRAINING_ANCHOR,83);
- const target=data.cycles.find(c=>c.start===TRAINING_ANCHOR)??{id:uid(),start:TRAINING_ANCHOR,originalVersion:'original-1' as const,createdAt:now(),overrides:{}};
+ if(date<TRAINING_ANCHOR)return previousChanged;
+ const novChanged=applyAnchor(data,TRAINING_ANCHOR,TRAINING_MARKER,'Semana 1 em 23/11/2026','Semana 1 com 75% do volume a partir de 23/11/2026. Séries registradas e sessões encerradas preservadas.');
+ const decChanged=applyAnchor(data,TRAINING_ANCHOR_DEC,TRAINING_MARKER_DEC,'Semana 1 em 06/12/2026','Novo ciclo de 12 semanas a partir de 06/12/2026 (recuperação nas semanas 4 e 8). Ciclo anterior encerrado em 05/12; séries registradas e sessões encerradas preservadas.');
+ return previousChanged||novChanged||decChanged;
+}
+// Ancora um ciclo em `anchor`: encerra o ciclo sobreposto na véspera, preserva reagendamentos e ciclos
+// futuros configurados, vincula sessões/dias/decisões e ajusta só sessões abertas. Idempotente (marcador).
+function applyAnchor(data:AppData,anchor:string,marker:string,kind:string,detail:string):boolean {
+ if(data.adjustments.some(a=>a.id===marker))return false;
+ const future=data.cycles.filter(c=>c.start>anchor).sort((a,b)=>a.start.localeCompare(b.start))[0];
+ const end=future&&future.start<=addDays(anchor,83)?addDays(future.start,-1):addDays(anchor,83);
+ const target=data.cycles.find(c=>c.start===anchor)??{id:uid(),start:anchor,originalVersion:'original-1' as const,createdAt:now(),overrides:{}};
  if(!data.cycles.includes(target))data.cycles.push(target);
- for(const c of data.cycles){if(c.id!==target.id&&c.start<TRAINING_ANCHOR&&cycleEnd(c)>=TRAINING_ANCHOR){
-  for(const [day,template] of Object.entries(c.overrides))if(day>=TRAINING_ANCHOR&&day<=end&&!Object.hasOwn(target.overrides,day))target.overrides[day]=template;
-  c.end=addDays(TRAINING_ANCHOR,-1);
+ for(const c of data.cycles){if(c.id!==target.id&&c.start<anchor&&cycleEnd(c)>=anchor){
+  for(const [day,template] of Object.entries(c.overrides))if(day>=anchor&&day<=end&&!Object.hasOwn(target.overrides,day))target.overrides[day]=template;
+  c.end=addDays(anchor,-1);
  }}
  target.end=end;
  for(const session of data.sessions){
-  if(session.date<TRAINING_ANCHOR||session.date>end)continue;
+  if(session.date<anchor||session.date>end)continue;
   session.cycleId=target.id;
-  // Preserve closed sessions as executed. Open sessions, including Monday 23,
-  // receive the new plan without removing any entered or completed set.
+  // Sessões encerradas permanecem como executadas. Sessões abertas recebem o novo plano sem
+  // remover nenhuma série preenchida ou concluída.
   if(session.status!=='open')continue;
   reshapeOpenSession(data,session);
  }
- for(const day of data.days)if(day.id>=TRAINING_ANCHOR&&day.id<=end)day.cycleId=target.id;
+ for(const day of data.days)if(day.id>=anchor&&day.id<=end)day.cycleId=target.id;
  for(const decision of data.decisions){const session=data.sessions.find(s=>s.id===decision.sessionId);if(session)decision.cycleId=session.cycleId;}
- data.adjustments.push({id:TRAINING_MARKER,at:now(),kind:'Semana 1 em 23/11/2026',detail:'Semana 1 com 75% do volume a partir de 23/11/2026. Séries registradas e sessões encerradas preservadas.'});
+ data.adjustments.push({id:marker,at:now(),kind,detail});
  return true;
 }
 
