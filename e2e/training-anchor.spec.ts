@@ -12,10 +12,11 @@ test('23/11 reinicia semana 1 com as 31 séries do plano e registros persistem o
  await context.setOffline(false);await page.goto('/plano?date=2026-11-30');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 2/12',exact:true})).toBeVisible();await expect(page.getByText('100% das séries · RIR 2–3',{exact:true})).toBeVisible();
  await page.goto('/plano?date=2026-11-16');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 3/12',exact:true})).toBeVisible();
 });
-test('06/12/2026 é a semana 1 do novo ciclo; recuperação em 27/12 e 24/01',async({page})=>{
- await page.clock.install({time:new Date('2026-12-05T12:00:00-03:00')});
- await page.goto('/plano?date=2026-12-05');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 2/12',exact:true})).toBeVisible();await expect(page.getByText('Início em',{exact:false})).toContainText('23 de nov.');
- await page.goto('/plano?date=2026-12-06');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 1/12',exact:true})).toBeVisible();await expect(page.getByText('Início em',{exact:false})).toContainText('6 de dez.');await expect(page.getByText('Início em',{exact:false})).toContainText('domingo');
- await page.goto('/plano?date=2026-12-27');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 4/12',exact:true})).toBeVisible();await expect(page.getByText('55% das séries',{exact:false}).first()).toBeVisible();
- await page.goto('/plano?date=2027-01-24');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 8/12',exact:true})).toBeVisible();
+test('07/12/2026 (segunda, A1) é o dia 1 do novo ciclo; recuperação em 28/12 e 25/01',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-06T12:00:00-03:00')});
+ await page.goto('/plano?date=2026-12-06');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 2/12',exact:true})).toBeVisible();await expect(page.getByText('Início em',{exact:false})).toContainText('23 de nov.');
+ await page.goto('/plano?date=2026-12-07');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 1/12',exact:true})).toBeVisible();await expect(page.getByText('Início em',{exact:false})).toContainText('7 de dez.');await expect(page.getByText('Início em',{exact:false})).toContainText('segunda');
+ await page.goto('/plano?date=2026-12-13');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 1/12',exact:true})).toBeVisible();
+ await page.goto('/plano?date=2026-12-28');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 4/12',exact:true})).toBeVisible();await expect(page.getByText('55% das séries',{exact:false}).first()).toBeVisible();
+ await page.goto('/plano?date=2027-01-25');await expect(page.getByRole('heading',{name:'Ciclo atual · semana 8/12',exact:true})).toBeVisible();
 });

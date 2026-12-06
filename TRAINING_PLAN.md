@@ -56,18 +56,18 @@ A1 e A2 abrem com **Supino haltere inclinado**, 4 séries de 8–12 (kg por halt
 
 Ordem do proprietário (30/11/2026): a semana começa na terça e termina no domingo. Segunda 30/11 sem musculação; ter A1, qua B1, qui C1, sex A2, sáb B2, dom C2 (`TRAINING_EXCEPTIONS` em `src/domain/training.ts`). Reagendamentos do ciclo continuam prevalecendo. A partir de 07/12 volta o calendário fixo.
 
-## Semana 1 em 06/12/2026
+## Dia 1 em 07/12/2026
 
-Ordem do proprietário (05/12/2026): a semana 1 começa no domingo 06/12/2026. O ciclo de 23/11 termina em 05/12 com o que foi executado (sessões encerradas intactas). Novo ciclo `training-anchor-2026-12-06` (`TRAINING_ANCHOR_DEC`, `anchorTrainingCycle`): semanas de 7 dias contadas a partir de 06/12, então cada semana vai de domingo a sábado; como domingo é descanso no calendário fixo, as sessões de cada semana são as de segunda a sábado, e a semana 1 ainda inclui o C2 de 06/12 (último dia da semana de exceção).
+Ordem do proprietário (06/12/2026; substitui a de 05/12, que ancorava a semana 1 no domingo 06/12): o dia 1 é a segunda 07/12/2026 e o primeiro dia de toda semana do programa é o treino A1. Ciclo `training-anchor-2026-12-07` (`TRAINING_ANCHOR_DEC`, `anchorTrainingCycle`): semanas de 7 dias de segunda a domingo (A1 seg, B1 ter, C1 qua, A2 qui, B2 sex, C2 sáb, domingo sem musculação), iguais às semanas do relatório semanal. O ciclo de 23/11 vai até 06/12 (o C2 da semana de exceção fica na semana 2) com o que foi executado.
 
 | Semana | Datas | Séries (`full-deload`) |
 |---|---|---|
-| 1 | 06–12/12/2026 | 100% |
-| 4 | 27/12/2026–02/01/2027 | 55% (recuperação) |
-| 8 | 24–30/01/2027 | 55% (recuperação) |
-| 12 | 21–27/02/2027 | 100% |
+| 1 | 07–13/12/2026 | 100% |
+| 4 | 28/12/2026–03/01/2027 | 55% (recuperação) |
+| 8 | 25–31/01/2027 | 55% (recuperação) |
+| 12 | 22–28/02/2027 | 100% |
 
-Sessões abertas de 06/12 em diante recebem a semana nova sem perder séries registradas. Migração idempotente, aplicada na abertura do app.
+Aparelhos que já tinham o ciclo de 06/12 têm o mesmo ciclo movido para 07/12 (`moveLegacyDecemberCycle`): a sessão e o dia de 06/12 voltam ao ciclo de 23/11, sessões encerradas ficam intactas e sessões abertas são ajustadas sem perder séries. Migração idempotente, aplicada na abertura do app.
 
 ## Regra para mudanças no treino
 

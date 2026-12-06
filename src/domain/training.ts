@@ -118,11 +118,13 @@ function anchorPreviousTrainingCycle(data:AppData,date:string):boolean {
 // A new explicit start does not rewrite the completed weeks before November 23.
 export const TRAINING_ANCHOR='2026-11-23';
 const TRAINING_MARKER='training-anchor-2026-11-23';
-// Semana 1 em 06/12/2026 (proprietário, 05/12/2026): novo ciclo de 12 semanas a partir do domingo 06/12
-// (C2 da semana de exceção é o dia 1). Semanas contam 7 dias a partir do início; recuperação nas semanas
-// 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O ciclo de 23/11 termina em 05/12 com o que foi executado.
-export const TRAINING_ANCHOR_DEC='2026-12-06';
-const TRAINING_MARKER_DEC='training-anchor-2026-12-06';
+// Dia 1 em 07/12/2026 (proprietário, 06/12/2026; substitui a ordem de 05/12 que ancorava em 06/12): o ciclo de
+// 12 semanas começa na segunda 07/12 e toda semana do programa vai de segunda a domingo, abrindo com o A1. Recuperação
+// nas semanas 4 (28/12–03/01) e 8 (25–31/01); término 28/02/2027. O ciclo de 23/11 termina em 06/12 (C2 da semana de
+// exceção) com o que foi executado.
+export const TRAINING_ANCHOR_DEC='2026-12-07';
+const TRAINING_MARKER_DEC='training-anchor-2026-12-07';
+const LEGACY_ANCHOR_DEC='2026-12-06';
 export function trainingAnchorPending(data:AppData,date:string) {
  return (date>=PREVIOUS_TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id==='training-anchor-2026-11-02'))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER_DEC));
 }
@@ -130,8 +132,29 @@ export function anchorTrainingCycle(data:AppData,date:string):boolean {
  const previousChanged=anchorPreviousTrainingCycle(data,date);
  if(date<TRAINING_ANCHOR)return previousChanged;
  const novChanged=applyAnchor(data,TRAINING_ANCHOR,TRAINING_MARKER,'Semana 1 em 23/11/2026','Semana 1 com 75% do volume a partir de 23/11/2026. Séries registradas e sessões encerradas preservadas.');
- const decChanged=applyAnchor(data,TRAINING_ANCHOR_DEC,TRAINING_MARKER_DEC,'Semana 1 em 06/12/2026','Novo ciclo de 12 semanas a partir de 06/12/2026 (recuperação nas semanas 4 e 8). Ciclo anterior encerrado em 05/12; séries registradas e sessões encerradas preservadas.');
- return previousChanged||novChanged||decChanged;
+ const movedChanged=data.adjustments.some(a=>a.id===TRAINING_MARKER_DEC)?false:moveLegacyDecemberCycle(data);
+ const decChanged=applyAnchor(data,TRAINING_ANCHOR_DEC,TRAINING_MARKER_DEC,'Dia 1 em 07/12/2026','Ciclo de 12 semanas a partir da segunda 07/12/2026; semanas de segunda a domingo abrindo com o A1 (recuperação nas semanas 4 e 8). Ciclo anterior encerrado em 06/12; séries registradas e sessões encerradas preservadas.');
+ return previousChanged||novChanged||movedChanged||decChanged;
+}
+// Aparelhos que já aplicaram o ciclo de 06/12 (ordem de 05/12): o mesmo ciclo passa a começar em 07/12 e o
+// domingo 06/12 volta ao ciclo de 23/11 (semana 2). Sessões encerradas ficam como executadas; sessão aberta de
+// 06/12 é ajustada sem perder séries. Registros e o marcador antigo permanecem no histórico.
+function moveLegacyDecemberCycle(data:AppData):boolean {
+ const legacy=data.cycles.find(c=>c.start===LEGACY_ANCHOR_DEC);if(!legacy)return false;
+ const previous=data.cycles.filter(c=>c.id!==legacy.id&&c.start<LEGACY_ANCHOR_DEC&&c.end===addDays(LEGACY_ANCHOR_DEC,-1)).sort((a,b)=>b.start.localeCompare(a.start))[0];
+ legacy.start=TRAINING_ANCHOR_DEC;
+ if(legacy.end===addDays(LEGACY_ANCHOR_DEC,83))legacy.end=addDays(TRAINING_ANCHOR_DEC,83);
+ if(previous){
+  previous.end=LEGACY_ANCHOR_DEC;
+  if(Object.hasOwn(legacy.overrides,LEGACY_ANCHOR_DEC)){if(!Object.hasOwn(previous.overrides,LEGACY_ANCHOR_DEC))previous.overrides[LEGACY_ANCHOR_DEC]=legacy.overrides[LEGACY_ANCHOR_DEC];delete legacy.overrides[LEGACY_ANCHOR_DEC];}
+ }
+ const owner=cycleForDate(data,LEGACY_ANCHOR_DEC);
+ if(owner){
+  for(const session of data.sessions)if(session.date===LEGACY_ANCHOR_DEC){session.cycleId=owner.id;reshapeOpenSession(data,session);}
+  for(const day of data.days)if(day.id===LEGACY_ANCHOR_DEC)day.cycleId=owner.id;
+  for(const decision of data.decisions){const session=data.sessions.find(s=>s.id===decision.sessionId);if(session)decision.cycleId=session.cycleId;}
+ }
+ return true;
 }
 // Ancora um ciclo em `anchor`: encerra o ciclo sobreposto na véspera, preserva reagendamentos e ciclos
 // futuros configurados, vincula sessões/dias/decisões e ajusta só sessões abertas. Idempotente (marcador).
