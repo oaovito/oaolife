@@ -8,9 +8,9 @@ describe('semana 1 a partir de 23/11/2026',()=>{
  it('reinicia a contagem com 75%, 23 séries na segunda, sem mudar as semanas anteriores',()=>{
   const data=fixture();expect(makeWorkout(data,'2026-11-23')!.exercises.flatMap(e=>e.sets)).toHaveLength(17);
   expect(anchorTrainingCycle(data,'2026-11-24')).toBe(true);
-  for(const [date,week] of [['2026-11-16',3],['2026-11-22',3],['2026-11-23',1],['2026-11-29',1],['2026-11-30',2],['2026-12-05',2],['2026-12-06',1],['2026-12-07',1],['2026-12-12',1],['2026-12-13',2],['2026-12-27',4],['2027-01-24',8],['2027-02-27',12]] as const)expect(schedule(cycleForDate(data,date),date).week).toBe(week);
+  for(const [date,week] of [['2026-11-16',3],['2026-11-22',3],['2026-11-23',1],['2026-11-29',1],['2026-11-30',2],['2026-12-05',2],['2026-12-06',2],['2026-12-07',1],['2026-12-13',1],['2026-12-14',2],['2026-12-28',4],['2027-01-25',8],['2027-02-28',12]] as const)expect(schedule(cycleForDate(data,date),date).week).toBe(week);
   const monday=makeWorkout(data,'2026-11-23')!;expect(monday.volume).toBe(.75);expect(monday.exercises.map(e=>e.sets.length)).toEqual([3,3,3,2,3,3,2,2,2]);expect(monday.exercises.every(e=>e.rir.join(',')==='3,4')).toBe(true);
-  expect(cycleForDate(data,'2027-02-28')).toBeUndefined();assertIntegrity(data);
+  expect(cycleForDate(data,'2027-03-01')).toBeUndefined();assertIntegrity(data);
  });
  it('ajusta sessão aberta de segunda mesmo após a data, mantendo execução e outros módulos',()=>{
   const data=fixture();const past=makeWorkout(data,'2026-11-16')!,monday=makeWorkout(data,'2026-11-23')!;data.sessions.push(past,monday);

@@ -9,8 +9,8 @@
   Semana de exceção 01–06/12/2026: começa na terça (seg 30/11 fora); treino A1 ter … C2 dom (`TRAINING_EXCEPTIONS`),
   cardio ter, qua, sex, sáb × 75 min (`CARDIO_EXCEPTIONS`, `reconcileCardioPlan`); hormonal e rotinas um dia depois
   (`PROGRAM_WEEKDAY_EXCEPTIONS` em `src/domain/exceptionWeek.ts`; Barba seg 07/12).
-- Semana 1 em 06/12/2026 (ordem de 05/12): novo ciclo de 12 semanas a partir do domingo 06/12 (`TRAINING_ANCHOR_DEC`);
-  recuperação 27/12–02/01 e 24–30/01; término 27/02/2027. Contador de dias cumpridos e patentes não mudam (desde 26/11).
+- Dia 1 em 07/12/2026 (ordem de 06/12; substitui 06/12): ciclo de 12 semanas a partir da segunda 07/12 (`TRAINING_ANCHOR_DEC`);
+  semanas seg–dom abrindo com A1; recuperação 28/12–03/01 e 25–31/01; término 28/02/2027. Contador de dias cumpridos e patentes não mudam (desde 26/11).
 - Peito (30/11/2026): Supino haltere inclinado 4 séries abre A1 e A2 no lugar do articulado (peito 22/semana).
 - Plano alimentar de 26/11/2026 (sem azeite/legumes; aveia 30 g nas líquidas): 2.355 kcal / 230 g P.
 - Rotina de 06/12/2026 (ordem de 05/12; acorda 06:00, dorme 21:00): refeições 06:30, 11:30, 15:00, 19:00; água 06:00,
