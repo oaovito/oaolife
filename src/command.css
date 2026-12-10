@@ -556,6 +556,18 @@ html,body{overscroll-behavior-x:none}
 @media(min-width:360px){.module-grid>.module-routine.module-routine.module-routine:last-child:nth-child(odd):has(.routine-items>:nth-child(4)) .routine-items{flex-wrap:nowrap;gap:5px}}
 .module-grid>.module-routine:has(.routine-items>:nth-child(4)) .routine-item{flex:1 1 auto;min-width:0;padding:0 5px;gap:4px;letter-spacing:.04em}
 @media(max-width:760px){.home-page.command:has(.routine-items>:nth-child(4)){gap:6px}.module-grid:has(.routine-items>:nth-child(4)){gap:6px}.module-grid>.module-routine.module-routine:has(.routine-items>:nth-child(4)){padding-top:6px;padding-bottom:6px;gap:4px}}
+/* Quintas (Atividades importantes, 09/12/2026): Cuidado Casa e Atividades importantes dividem a última linha
+   (3/4 e 1/4), com os itens numa linha só, para que Hoje caiba acima do menu no iPhone 16 (393×852). */
+@media(max-width:760px){
+ .module-grid:has(>.module-casa:nth-child(odd)+.module-atividades:last-child){grid-template-columns:repeat(8,minmax(0,1fr))}
+ .module-grid:has(>.module-casa:nth-child(odd)+.module-atividades:last-child)>*{grid-column:span 4}
+ .module-grid>.module-casa.module-routine:nth-child(odd):has(+.module-atividades:last-child){grid-column:span 6;padding-top:6px;padding-bottom:6px;gap:4px}
+ .module-grid>.module-casa:nth-child(odd)+.module-atividades.module-routine:last-child{grid-column:span 2;padding:6px 6px;gap:4px}
+ .module-grid>.module-casa:nth-child(odd):has(+.module-atividades:last-child) .routine-items{flex-wrap:nowrap;gap:5px}
+ .module-grid>.module-casa:nth-child(odd):has(+.module-atividades:last-child) .routine-item,
+ .module-grid>.module-casa:nth-child(odd)+.module-atividades:last-child .routine-item{flex:1 1 auto;min-width:0;padding:0 5px;gap:4px;letter-spacing:.04em}
+ .module-grid>.module-casa:nth-child(odd)+.module-atividades:last-child .module-code{display:none}
+}
 /* Cardio sem cronômetro (26/11/2026): check da meta do dia ou minutos informados. */
 .cardio-log{display:grid;gap:12px}
 .cardio-figure{display:flex;align-items:baseline;gap:8px}

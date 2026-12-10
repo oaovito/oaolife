@@ -107,6 +107,9 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   (`src/domain/routines.ts`, campo `routines` do dia). ManCare: Barba aos domingos. Cuidado Casa:
   Louça e Lixo todos os dias; Aspirador ter/qui; Roupa 1 e Roupa 2 seg/qua/sex (duas caixas, um toque cada; desde 27/11/2026, substitui a máquina em etapas). Contam no dia cumprido, nas patentes e nos relatórios. Item novo entra
   em `ROUTINE_BLOCKS` com a data `since`; dias anteriores não mudam.
+- **Atividades importantes (09/12/2026)**: bloco de rotina em Hoje só às quintas, desde 10/12/2026, com o item
+  Filme (um toque; `atividades` em `ROUTINE_BLOCKS`). Conta no dia cumprido, nas patentes e nos relatórios. Na quinta
+  divide a última linha com Cuidado Casa (3/4 e 1/4) para caber acima do menu.
 - **Ajustes** não exibe tutorial de instalação no iPhone (removido a pedido).
 - **Hoje** mostra só os blocos do programa do dia (blocos "Não programado" ficam ocultos).
 - **Registro hormonal**: só segunda e quinta, com o plano informado pré-preenchido

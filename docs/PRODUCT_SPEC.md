@@ -83,6 +83,10 @@ Alongamento em pé, cotovelos na parede: 4 séries × 60 s, 60 s de descanso (se
 após a 4ª). Todos os dias, inclusive domingo (fixo). Cronômetro por timestamp: sobrevive a
 troca de aba, bloqueio de tela e reabertura.
 
+### Atividades importantes
+Bloco de rotina em Hoje às quintas, desde 10/12/2026: Filme, marcado com um toque. Conta no dia cumprido,
+nas patentes e nos relatórios (`atividades` em `src/domain/routines.ts`).
+
 ### Registro hormonal
 Plano informado disponível; administrações reais registradas separadamente.
 

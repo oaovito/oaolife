@@ -5,7 +5,7 @@ import type { DailyLog } from './model';
 // Valem a partir de ROUTINES_SINCE; dias anteriores não mudam. Novos itens entram aqui, com a data
 // em que passam a valer (`since`), sem alterar dias já registrados.
 export const ROUTINES_SINCE='2026-11-26';
-export type RoutineBlock='despertar'|'mancare'|'casa';
+export type RoutineBlock='despertar'|'mancare'|'casa'|'atividades';
 // Despertar (26/11/2026, proprietário): horário fixo de acordar, 06:00, todos os dias, a partir de 27/11/2026.
 export const WAKE_TIME='06:00';
 // `legacy`: chaves de um registro anterior que também contam como item concluído (nada é apagado).
@@ -26,6 +26,8 @@ export const ROUTINE_BLOCKS:Record<RoutineBlock,{title:string;items:RoutineItem[
   {id:'aspirador',name:'Aspirador',weekdays:[2,4],since:'2026-11-26'},
   laundry(1),laundry(2),
  ]},
+ // Atividades importantes (09/12/2026, proprietário): Filme às quintas, a partir de 10/12/2026.
+ atividades:{title:'Atividades importantes',items:[{id:'filme',name:'Filme',weekdays:[4],since:'2026-12-10'}]},
 };
 export const ROUTINE_KEYS=Object.keys(ROUTINE_BLOCKS) as RoutineBlock[];
 export function routineItems(block:RoutineBlock,date:string):RoutineItem[]{

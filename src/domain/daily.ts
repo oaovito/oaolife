@@ -69,9 +69,9 @@ export function summaries(data:AppData,date:string,clock=Date.now()):Record<Bloc
  const hormonalDay=programWeekdays(date).some(w=>HORMONAL_WEEKDAYS.includes(w))||logs.length>0||!!day.declarations.hormonal;
  const hormonal=hormonalDay?summary(0,1,logs.length?`${logs.length} administração(ões) registrada(s)`:`Plano informado · ${(data.hormonalProtocol??INFORMED_HORMONAL_PLAN).weeks} semanas`):summary(0,0,'Não programado');
  if(hormonalDay&&logs.length)hormonal.status='Em andamento';
- // ManCare e Cuidado Casa: itens do dia, marcados um a um.
+ // ManCare, Cuidado Casa e Atividades importantes: itens do dia, marcados um a um.
  const routine=(block:RoutineBlock)=>{const items=routineItems(block,date);if(!items.length)return summary(0,0,'Não programado');const done=items.filter(i=>routineDone(day,i));return summary(done.length,items.length,items.map(i=>`${i.name}${routineDone(day,i)?' ✓':''}`).join(' · '));};
- const blocks={workout,meals,water,cardio,mobility,hormonal,despertar:routine('despertar'),mancare:routine('mancare'),casa:routine('casa')};
+ const blocks={workout,meals,water,cardio,mobility,hormonal,despertar:routine('despertar'),mancare:routine('mancare'),casa:routine('casa'),atividades:routine('atividades')};
  for(const key of Object.keys(day.declarations) as (keyof typeof blocks)[]) {
   if(!timedCompletionRequired(day,key)&&blocks[key].status!=='Não programado') blocks[key]={status:'Concluído',done:1,total:1,subtitle:'Confirmado por você · detalhes não informados'};
  }

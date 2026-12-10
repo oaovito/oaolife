@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyData, makeDay, summaries } from '../domain/daily';
+import { dayComplete, emptyData, makeDay, summaries } from '../domain/daily';
 import { appDataSchema } from '../domain/model';
 import { routineDone, routineItems, toggleRoutine } from '../domain/routines';
 import { perfectDay } from '../domain/weeklyReport';
@@ -49,5 +49,26 @@ describe('blocos ManCare e Cuidado Casa',()=>{
  it('registros antigos sem o campo continuam válidos (padrão vazio)',()=>{
   const data=emptyData(),day=makeDay(data,'2026-11-20') as Record<string,unknown>;delete day.routines;data.days.push(day as never);
   const parsed=appDataSchema.parse(data);expect(parsed.days[0].routines).toEqual({});
+ });
+});
+
+// Atividades importantes (09/12/2026, proprietário): Filme às quintas, a partir de 10/12/2026.
+describe('bloco Atividades importantes',()=>{
+ it('Filme só às quintas, desde 10/12/2026',()=>{
+  expect(routineItems('atividades','2026-12-10').map(i=>i.name)).toEqual(['Filme']);
+  expect(routineItems('atividades','2026-12-17').map(i=>i.id)).toEqual(['filme']);
+  for(const d of ['2026-12-03','2026-12-09','2026-12-11','2026-12-13','2026-12-14'])expect(routineItems('atividades',d)).toEqual([]);
+  const data=emptyData();expect(summaries(data,'2026-12-11').atividades.status).toBe('Não programado');
+ });
+ it('um toque conclui, persiste no dia e conta no dia cumprido; fora da quinta é recusado',()=>{
+  const data=emptyData(),day=makeDay(data,'2026-12-10');data.days.push(day);
+  expect(summaries(data,day.id).atividades).toMatchObject({status:'Não iniciado',total:1});
+  const others=summaries(data,day.id);for(const k of Object.keys(others) as (keyof typeof others)[])if(k!=='atividades')others[k]={...others[k],status:'Concluído'};
+  expect(dayComplete(others)).toBe(false);
+  toggleRoutine(day,'atividades','filme','2026-12-10T22:00:00.000Z');
+  expect(day.routines.filme).toEqual({done:true,at:'2026-12-10T22:00:00.000Z'});expect(summaries(data,day.id).atividades.status).toBe('Concluído');
+  expect(appDataSchema.parse(data).days[0].routines.filme.done).toBe(true);
+  toggleRoutine(day,'atividades','filme','2026-12-10T22:01:00.000Z');expect(summaries(data,day.id).atividades.status).toBe('Não iniciado');
+  expect(()=>toggleRoutine(makeDay(data,'2026-12-11'),'atividades','filme','2026-12-11T08:00:00.000Z')).toThrow('fora da rotina');
  });
 });
