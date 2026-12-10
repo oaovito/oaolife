@@ -12,6 +12,7 @@
 | Cardio rígido 5 × 60 min = 300 min/semana | Implementado e validado | unitários (dias fixos, sem compensação, migração, modalidade) + e2e |
 | Semana de exceção 01–06/12/2026 (treino e cardio por data) | Implementado e validado | `chest-cardio-week.test.ts` (dias, reconciliação, relatório) |
 | Semana 1 do ciclo em 06/12/2026 (recuperação 27/12–02/01 e 24–30/01) | Implementado e validado | `training-week-dec06.test.ts` (numeração, migração idempotente, sessões preservadas) |
+| Atividades importantes: Filme às quintas (desde 10/12/2026) | Implementado e validado | `routines.test.ts` + e2e `compact.spec.ts` (cabe acima do menu na quinta) |
 | Postura (hipercifose 4×60 s) | Implementado e validado | e2e (pausa, retomada, reabertura offline) |
 | Registro hormonal | Implementado e validado (sem mudança) | e2e |
 | Evolução (medidas, fotos, gráficos) | Implementado; apenas reestilizado | e2e de layout e axe |

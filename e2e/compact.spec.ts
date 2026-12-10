@@ -153,6 +153,17 @@ test('Aspirador às terças e quintas: Cuidado Casa com três itens cabe acima d
  await page.reload();await expect(page.getByRole('region',{name:/^Cuidado Casa/}).getByRole('button',{name:'Aspirador',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
+test('Atividades importantes às quintas: Filme marcado em Hoje com um toque, persiste e cabe acima do menu',async({page},info)=>{
+ await page.clock.install({time:new Date('2026-12-10T12:00:00-03:00')});await page.goto('/');
+ const act=page.getByRole('region',{name:/^Atividades importantes/});await expect(act).toHaveAttribute('aria-label',/0\/1/);
+ const filme=act.getByRole('button',{name:'Filme',exact:true});await expect(filme).toHaveAttribute('aria-pressed','false');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ if(info.project.name!=='desktop'){const box=await act.boundingBox(),nav=await page.getByRole('navigation').boundingBox();expect(box!.y+box!.height).toBeLessThanOrEqual(nav!.y);}
+ await filme.click();await expect(page.getByRole('region',{name:/^Atividades importantes/})).toHaveCount(0);
+ await page.reload();await page.getByText(/^Concluídos \(1\)/).click();await expect(page.getByRole('region',{name:/^Atividades importantes: Concluído/})).toBeVisible();
+ await page.goto('/?date=2026-12-11');await expect(page.getByRole('region',{name:/^Atividades importantes/})).toHaveCount(0);
+});
+
 test('despertar 06:00: próxima ação confirma com um toque, sem card extra; vale desde 27/11',async({page})=>{
  await page.clock.install({time:new Date('2026-11-30T06:05:00-03:00')});await page.goto('/');
  const next=page.locator('.next-action');await expect(next).toContainText('Despertar 06:00');await expect(page.locator('#module-despertar')).toHaveCount(0);
