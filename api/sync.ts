@@ -20,6 +20,9 @@ function client(env:Env,f:Fetch){
   if(!res.ok)throw new GitHubError(res.status);return res.json() as Promise<T>;
  };
 }
+// O ramo de dados não tem package.json: sem este vercel.json no próprio ramo, a Vercel tenta publicar
+// cada envio e falha no `npm ci`. Vai em todo commit de dados (idempotente).
+const NO_DEPLOY={path:'vercel.json',mode:'100644',type:'blob',content:'{"git":{"deploymentEnabled":false}}\n'};
 type Tree={sha:string;tree:{path:string;type:string;sha:string;mode:string}[]};
 
 async function head(gh:ReturnType<typeof client>,branch:string){
@@ -27,7 +30,7 @@ async function head(gh:ReturnType<typeof client>,branch:string){
  catch(e){if(!(e instanceof GitHubError)||e.status!==404)throw e;
   // Primeiro envio: cria o ramo de dados sem histórico do código (commit órfão).
   const blob=await gh<{sha:string}>('/git/blobs',{method:'POST',body:JSON.stringify({content:'Dados criptografados do oaolife. Não edite este ramo.\n',encoding:'utf-8'})});
-  const tree=await gh<{sha:string}>('/git/trees',{method:'POST',body:JSON.stringify({tree:[{path:'README.md',mode:'100644',type:'blob',sha:blob.sha}]})});
+  const tree=await gh<{sha:string}>('/git/trees',{method:'POST',body:JSON.stringify({tree:[{path:'README.md',mode:'100644',type:'blob',sha:blob.sha},NO_DEPLOY]})});
   const commit=await gh<{sha:string}>('/git/commits',{method:'POST',body:JSON.stringify({message:'Inicializar dados oaolife',tree:tree.sha,parents:[]})});
   try{await gh('/git/refs',{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:commit.sha})});return commit.sha;}
   catch(err){if(!(err instanceof GitHubError)||err.status!==422)throw err;return (await gh<{object:{sha:string}}>(`/git/ref/heads/${branch}`)).object.sha;}}
@@ -63,7 +66,7 @@ export async function handleSync(req:Request,env:Env,f:Fetch=fetch):Promise<Resp
    // Atualização sem force: se outro envio chegou antes, refaz sobre o commit mais novo.
    for(let attempt=0;attempt<4;attempt++){
     const parent=await head(gh,branch),commit=await gh<{tree:{sha:string}}>(`/git/commits/${parent}`);
-    const tree=await gh<{sha:string}>('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:blobs})});
+    const tree=await gh<{sha:string}>('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:[...blobs,NO_DEPLOY]})});
     const next=await gh<{sha:string}>('/git/commits',{method:'POST',body:JSON.stringify({message:`sync ${files.length} arquivo(s)`,tree:tree.sha,parents:[parent]})});
     try{await gh(`/git/refs/heads/${branch}`,{method:'PATCH',body:JSON.stringify({sha:next.sha,force:false})});return json(200,{ok:true,saved:files.length});}
     catch(e){if(!(e instanceof GitHubError)||e.status!==422)throw e;}

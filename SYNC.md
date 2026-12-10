@@ -6,8 +6,10 @@ Requisito permanente: a partir de 26/11/2026 todos os registros ficam salvos de 
 automática, para acompanhamento de anos. Retenção ilimitada; nada expira nem é podado.
 
 - **Onde**: ramo órfão `dados` do próprio repositório (`GITHUB_DATA_REPO`/`GITHUB_DATA_BRANCH`
-  podem apontar para um repositório privado no futuro). A Vercel não publica a partir desse ramo
-  (`vercel.json → git.deploymentEnabled`) e a CI só roda em `main`/PRs.
+  podem apontar para um repositório privado no futuro). A Vercel lê o `vercel.json` do próprio
+  commit publicado; por isso cada commit de dados leva um `vercel.json` com
+  `git.deploymentEnabled: false` (`api/sync.ts`), e a Vercel não tenta publicar o ramo (sem isso,
+  cada envio gerava "Preview deployment failed" no `npm ci`, 10/12/2026). A CI só roda em `main`/PRs.
 - **Como**: `src/storage/sync.ts` divide o estado em partes (`syncPartition.ts`): `core`, uma por
   data civil (dia, treino, medidas, registros hormonais, progressões, auditoria) e uma por foto.
   Só as partes alteradas são enviadas. Cada envio é um commit em `api/sync.ts` (função Vercel);

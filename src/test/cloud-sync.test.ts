@@ -60,10 +60,10 @@ describe('sincronização: código e criptografia',()=>{
 function fakeGitHub(){
  const blobs=new Map<string,string>(),trees=new Map<string,{path:string;type:string;sha:string;mode:string}[]>(),commits=new Map<string,{tree:string;parents:string[]}>(),refs=new Map<string,string>();let n=0;const sha=()=>`sha${++n}`;
  const calls:string[]=[];
- const build=(base:string|undefined,entries:{path:string;sha:string}[])=>{
+ const build=(base:string|undefined,entries:{path:string;sha?:string;content?:string}[])=>{
   // Expande caminhos "a/b/c" sobre a árvore base.
   const flat=new Map<string,string>();const walk=(t:string,prefix:string)=>{for(const e of trees.get(t)??[]){if(e.type==='tree')walk(e.sha,prefix+e.path+'/');else flat.set(prefix+e.path,e.sha);}};if(base)walk(base,'');
-  for(const e of entries)flat.set(e.path,e.sha);
+  for(const e of entries){let s=e.sha;if(s===undefined){s=sha();blobs.set(s,btoa(e.content??''));}flat.set(e.path,s);}
   const make=(prefix:string):string=>{const items=new Map<string,{path:string;type:string;sha:string;mode:string}>();for(const [p,s] of flat){if(!p.startsWith(prefix))continue;const rest=p.slice(prefix.length),[head,...tail]=rest.split('/');if(tail.length)items.set(head,{path:head,type:'tree',sha:'',mode:'040000'});else items.set(head,{path:head,type:'blob',sha:s,mode:'100644'});}
    const list=[...items.values()].map(i=>i.type==='tree'?{...i,sha:make(prefix+i.path+'/')}:i);const id=sha();trees.set(id,list);return id;};
   return make('');
@@ -83,7 +83,7 @@ function fakeGitHub(){
   if((m=/^\/git\/commits\/(.+)$/.exec(path)))return ok({tree:{sha:commits.get(m[1])!.tree}});
   return ok({},404);
  }) as typeof fetch;
- return {f,refs,commits,calls};
+ return {f,refs,commits,calls,trees,blobs};
 }
 const env={token:'t',repo:'dono/repo',branch:'dados'},id='a'.repeat(64),name1='1'.repeat(64),name2='2'.repeat(64);
 const put=(files:{name:string;data:string}[])=>new Request('https://x/api/sync',{method:'PUT',headers:{'x-sync-id':id},body:JSON.stringify({files})});
@@ -105,6 +105,14 @@ describe('função /api/sync (GitHub)',()=>{
   const got=await (await handleSync(new Request(`https://x/api/sync?files=${name1},${name2}`,{headers:{'x-sync-id':id}}),env,gh.f)).json();
   expect(atob(got.data[name1])).toBe('um v2');expect(atob(got.data[name2])).toBe('dois');
   expect(gh.calls.some(c=>c.startsWith('DELETE'))).toBe(false);
+ });
+ it('todo commit de dados leva vercel.json que desliga a publicação do ramo (regressão: npm ci falhava na Vercel)',async()=>{
+  const gh=fakeGitHub();
+  expect((await handleSync(put([{name:name1,data:btoa('um')}]),env,gh.f)).status).toBe(200);
+  let head=gh.refs.get('dados')!;
+  while(head){const c=gh.commits.get(head)!,cfg=gh.trees.get(c.tree)!.find(e=>e.path==='vercel.json');
+   expect(cfg).toBeDefined();expect(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(gh.blobs.get(cfg!.sha)!),ch=>ch.charCodeAt(0))))).toEqual({git:{deploymentEnabled:false}});
+   head=c.parents[0];}
  });
  it('recusa corpo inválido',async()=>{
   expect((await handleSync(put([{name:'x',data:'!'}]),env,fakeGitHub().f)).status).toBe(400);
