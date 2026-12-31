@@ -1,4 +1,4 @@
-# Handoff — 26/11/2026
+# Handoff — 31/12/2026
 
 ## Concluído
 - Séries integrais do plano, exceto 55% nas semanas 4 e 8 (`setPolicy='full-deload'`), com seletor em Plano
@@ -10,6 +10,7 @@
   cardio ter, qua, sex, sáb × 75 min (`CARDIO_EXCEPTIONS`, `reconcileCardioPlan`); hormonal e rotinas um dia depois
   (`PROGRAM_WEEKDAY_EXCEPTIONS` em `src/domain/exceptionWeek.ts`; Barba seg 07/12).
 - Contagem de dias (ordem de 31/12): Dia 1 = 01/01/2027, atividades seguem o dia da semana; ciclo novo na semana 1, volume completo e RIR 1–2 sempre, cargas mantidas, hormonal sem histórico anterior na tela. Dias cumpridos mostra só o total.
+  Em Hoje o número do dia fica grande no centro da tela a partir do Dia 1 (`.day-hero`, `RankBadge.tsx`; #31).
 - Semana 1 em 06/12/2026 (ordem de 05/12): novo ciclo de 12 semanas a partir do domingo 06/12 (`TRAINING_ANCHOR_DEC`);
   recuperação 27/12–02/01 e 24–30/01; término 27/02/2027. Contador de dias cumpridos e patentes não mudam (desde 26/11).
 - Peito (30/11/2026): Supino haltere inclinado 4 séries abre A1 e A2 no lugar do articulado (peito 22/semana).
@@ -26,7 +27,7 @@
   `pre-v9` antes de migrar e `restoreSnapshot` para rollback.
 - Redesign Military Command System (`src/command.css`, fontes locais) e novo Hoje.
 - Documentação: CLAUDE.md, docs/*.
-- Testes: 164 unitários; 87 cenários Playwright (iPhone + desktop Chromium) passando.
+- Testes (31/12/2026): 230 unitários e Playwright (iPhone + desktop Chromium; WebKit na CI) passando.
 
 ## Decisões tomadas
 - A "falha das 2 séries" era o fator de volume semanal, não um dado corrompido.
