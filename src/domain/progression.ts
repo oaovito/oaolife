@@ -1,5 +1,5 @@
 import type { AppData, PlannedExercise, RecoveryLog, WorkoutSession } from './model';
-import { EXERCISES } from './plan';
+import { isDeload, EXERCISES } from './plan';
 import { nextExposure } from './training';
 export interface ProgressionResult { eligible:boolean; next:number|null; reason:string }
 export function evaluateProgression(ex:PlannedExercise,increment:number|undefined,recovery:RecoveryLog|undefined,deload:boolean,upcomingSets:number|null):ProgressionResult {
@@ -25,8 +25,8 @@ export function evaluateProgression(ex:PlannedExercise,increment:number|undefine
 }
 export function progressionFor(data:AppData,s:WorkoutSession,ex:PlannedExercise) {
  const next=nextExposure(data,s,ex.id);const recovery=data.days.find(d=>d.id===s.date)?.recovery;
- if(next&&(next.week===4||next.week===8))return {eligible:false,next:null,reason:'A próxima exposição está em uma semana de recuperação. Manter a referência de carga.'};
- return evaluateProgression(ex,data.settings.increments[ex.id],recovery,s.week===4||s.week===8,next?.sets??null);
+ if(next&&isDeload(next.week,next.date))return {eligible:false,next:null,reason:'A próxima exposição está em uma semana de recuperação. Manter a referência de carga.'};
+ return evaluateProgression(ex,data.settings.increments[ex.id],recovery,isDeload(s.week,s.date),next?.sets??null);
 }
 export function recoveryInsights(data:AppData,date:string):{objective:string;hypothesis:string}[] {
  const result:{objective:string;hypothesis:string}[]=[];const r=data.days.find(d=>d.id===date)?.recovery;

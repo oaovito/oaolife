@@ -28,7 +28,7 @@ describe('séries exibidas = séries do plano vigente (bug das 2 séries)',()=>{
    expect(session.week).toBe(week);
    expect(session.exercises.map(e=>e.sets.length)).toEqual(template.exercises.map(e=>e.sets));
    expect(session.exercises.every(e=>e.sets.length>=3)).toBe(true);
-   expect(session.exercises.map(e=>e.rir)).toEqual(template.exercises.map(()=>WEEKS[week-1].rir));
+   expect(session.exercises.map(e=>e.rir)).toEqual(template.exercises.map(()=>date>='2027-01-01'?[1,2]:WEEKS[week-1].rir));
   }
  });
  it('semana 1 (23/11/2026) não exibe 2 séries em nenhum exercício',()=>{
@@ -38,10 +38,10 @@ describe('séries exibidas = séries do plano vigente (bug das 2 séries)',()=>{
   expect(weeklyVolume(1,'full')).toEqual(weeklyVolume(3,'full'));
   expect(weeklyVolume(1,'full')['Peito']).toBe(22);expect(weeklyVolume(1,'full')['Costas']).toBe(20);
  });
- it('padrão escolhido pelo proprietário: integrais, exceto semanas 4 e 8 de recuperação',()=>{
+ it('padrão escolhido pelo proprietário: integrais, exceto semanas 4 e 8 de recuperação até 31/12/2026; sempre integrais desde o Dia 1',()=>{
   expect(emptyData().settings.setPolicy).toBe('full-deload');
   const standard=cycleData(emptyData().settings.setPolicy);
-  for(let week=1;week<=12;week++){const session=makeWorkout(standard,sessionDate(week,0))!;const template=ORIGINAL_PLAN.find(t=>t.id===session.template)!;const full=session.exercises.every((e,i)=>e.sets.length===template.exercises[i].sets);expect(full).toBe(![4,8].includes(week));}
+  for(let week=1;week<=12;week++){const session=makeWorkout(standard,sessionDate(week,0))!;const template=ORIGINAL_PLAN.find(t=>t.id===session.template)!;const full=session.exercises.every((e,i)=>e.sets.length===template.exercises[i].sets);expect(full).toBe(!([4,8].includes(week)&&sessionDate(week,0)<'2027-01-01'));}
   expect(setFactor('full',4)).toBe(1);expect(setFactor('full-deload',4)).toBe(.55);expect(setFactor('full-deload',1)).toBe(1);expect(setFactor('periodized',1)).toBe(.75);
   const deload=cycleData('full-deload');expect(makeWorkout(deload,'2026-12-14')!.exercises.reduce((n,e)=>n+e.sets.length,0)).toBeLessThan(makeWorkout(deload,'2026-12-07')!.exercises.reduce((n,e)=>n+e.sets.length,0));
  });

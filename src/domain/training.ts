@@ -1,4 +1,5 @@
-import { ORIGINAL_PLAN, WEEKS, TRAINING_PLAN_VERSION } from './plan';
+import { ORIGINAL_PLAN, WEEKS, TRAINING_PLAN_VERSION, isDeload, isFixedVolume, trainingWeek } from './plan';
+import { DAY_ONE } from './programDay';
 import type { AppData, Exercise, SessionName, TrainingCycle, WorkoutSession, PlannedExercise } from './model';
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
@@ -39,7 +40,9 @@ export function allocateSets(exercises:Exercise[],factor:number) {
 export type SetPolicy=AppData['settings']['setPolicy'];
 // Fator aplicado ao número de séries prescrito. 'full' exibe exatamente as séries do
 // plano em todas as semanas; a periodização continua a definir o RIR.
-export function setFactor(policy:SetPolicy|undefined,week:number) {
+// Desde o Dia 1 o volume é sempre completo, qualquer que seja o ajuste salvo.
+export function setFactor(policy:SetPolicy|undefined,week:number,date?:string) {
+ if(date&&isFixedVolume(date))return 1;
  const volume=WEEKS[week-1].volume;
  if(policy==='periodized')return volume;
  if(policy==='full-deload')return week===4||week===8?volume:1;
@@ -64,8 +67,8 @@ export function loadSuggestion(data:AppData,exercise:Exercise,date:string):LoadS
  if(!recent.length)return {load:latest.top,basis:`Última carga registrada (${latest.date}). Sem registro nas últimas 5 semanas.`};
  const week=schedule(cycleForDate(data,date),date).week;
  const last=recent.at(-1)!;
- if(week===4||week===8)return {load:last.top,basis:'Semana de recuperação: manter a última carga.'};
- const trend=recent.filter(x=>x.week!==4&&x.week!==8);
+ if(week&&isDeload(week,date))return {load:last.top,basis:'Semana de recuperação: manter a última carga.'};
+ const trend=recent.filter(x=>!isDeload(x.week,x.date));
  const t1=trend.at(-1),t0=trend.at(-2);
  if(t1&&t0&&t1.top>t0.top&&t1.complete&&t1===last){
   const step=data.settings.increments[exercise.id]??round(t1.top-t0.top);
@@ -77,12 +80,12 @@ export function loadSuggestion(data:AppData,exercise:Exercise,date:string):LoadS
 export function suggestedLoad(data:AppData,exercise:Exercise,date:string){return loadSuggestion(data,exercise,date).load;}
 export function makeWorkout(data:AppData,date:string):WorkoutSession|null {
  const cycle=cycleForDate(data,date); const plan=schedule(cycle,date);if(!cycle||!plan.template||!plan.week)return null;
- const t=ORIGINAL_PLAN.find(t=>t.id===plan.template)!;const w=WEEKS[plan.week-1];const factor=setFactor(data.settings.setPolicy,plan.week);const counts=allocateSets(t.exercises,factor);
+ const t=ORIGINAL_PLAN.find(t=>t.id===plan.template)!;const w=trainingWeek(plan.week,date);const factor=setFactor(data.settings.setPolicy,plan.week,date);const counts=allocateSets(t.exercises,factor);
  return {id:`${cycle.id}:${date}`,cycleId:cycle.id,date,timezone:data.settings.timezone,template:t.id,week:plan.week,volume:factor,status:'open',reason:'',startedAt:now(),closedAt:null,exercises:t.exercises.map((e,i):PlannedExercise=>({id:e.id,name:e.name,muscle:e.muscle,reps:[...e.reps],reference:e.reference,suggested:suggestedLoad(data,e,date),mode:e.mode,rir:[...w.rir],rest:e.fst?'30–45 s':e.compound?'2–3 min':'60–120 s',notes:e.notes||'',fst:!!e.fst,sets:Array.from({length:counts[i]},(_,j)=>({id:`${e.id}:${j}`,done:false,skipped:false,load:null,reps:null,rir:null,technique:null,range:null,notes:'',mode:e.mode}))}))};
 }
 export function nextExposure(data:AppData,s:WorkoutSession,id:string) {
  const c=data.cycles.find(c=>c.id===s.cycleId)!;
- for(let d=addDays(s.date,1);d<=cycleEnd(c);d=addDays(d,1)){const p=schedule(c,d);if(!p.template||!p.week)continue;const t=ORIGINAL_PLAN.find(t=>t.id===p.template)!;const index=t.exercises.findIndex(e=>e.id===id);if(index>=0)return {date:d,sets:allocateSets(t.exercises,setFactor(data.settings.setPolicy,p.week))[index],week:p.week};}
+ for(let d=addDays(s.date,1);d<=cycleEnd(c);d=addDays(d,1)){const p=schedule(c,d);if(!p.template||!p.week)continue;const t=ORIGINAL_PLAN.find(t=>t.id===p.template)!;const index=t.exercises.findIndex(e=>e.id===id);if(index>=0)return {date:d,sets:allocateSets(t.exercises,setFactor(data.settings.setPolicy,p.week,d))[index],week:p.week};}
  return null;
 }
 export function reschedule(data:AppData,from:string,to:string) {
@@ -123,15 +126,21 @@ const TRAINING_MARKER='training-anchor-2026-11-23';
 // 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O ciclo de 23/11 termina em 05/12 com o que foi executado.
 export const TRAINING_ANCHOR_DEC='2026-12-06';
 const TRAINING_MARKER_DEC='training-anchor-2026-12-06';
+// Dia 1 = projeto novo (proprietário, 31/12/2026): ciclo de 12 semanas na semana 1, sem herdar a recuperação do
+// ciclo de dezembro. A divisão continua pelo dia da semana (Dia 1 = sexta, B2). Cargas registradas permanecem e
+// seguem alimentando a sugestão. Aplicado a partir da véspera; sem semanas de recuperação (volume e RIR fixos, plan.ts); término 25/03/2027.
+const DAY_ONE_EVE=addDays(DAY_ONE,-1);
+const TRAINING_MARKER_DAY_ONE=`training-anchor-${DAY_ONE}`;
 export function trainingAnchorPending(data:AppData,date:string) {
- return (date>=PREVIOUS_TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id==='training-anchor-2026-11-02'))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER_DEC));
+ return (date>=PREVIOUS_TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id==='training-anchor-2026-11-02'))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER))||(date>=TRAINING_ANCHOR&&!data.adjustments.some(a=>a.id===TRAINING_MARKER_DEC))||(date>=DAY_ONE_EVE&&!data.adjustments.some(a=>a.id===TRAINING_MARKER_DAY_ONE));
 }
 export function anchorTrainingCycle(data:AppData,date:string):boolean {
  const previousChanged=anchorPreviousTrainingCycle(data,date);
  if(date<TRAINING_ANCHOR)return previousChanged;
  const novChanged=applyAnchor(data,TRAINING_ANCHOR,TRAINING_MARKER,'Semana 1 em 23/11/2026','Semana 1 com 75% do volume a partir de 23/11/2026. Séries registradas e sessões encerradas preservadas.');
  const decChanged=applyAnchor(data,TRAINING_ANCHOR_DEC,TRAINING_MARKER_DEC,'Semana 1 em 06/12/2026','Novo ciclo de 12 semanas a partir de 06/12/2026 (recuperação nas semanas 4 e 8). Ciclo anterior encerrado em 05/12; séries registradas e sessões encerradas preservadas.');
- return previousChanged||novChanged||decChanged;
+ const dayOneChanged=date>=DAY_ONE_EVE&&applyAnchor(data,DAY_ONE,TRAINING_MARKER_DAY_ONE,'Dia 1 em 01/01/2027','Projeto novo: ciclo de 12 semanas a partir do Dia 1. Ciclo anterior encerrado em 31/12; cargas, séries registradas e sessões encerradas preservadas.');
+ return previousChanged||novChanged||decChanged||dayOneChanged;
 }
 // Ancora um ciclo em `anchor`: encerra o ciclo sobreposto na véspera, preserva reagendamentos e ciclos
 // futuros configurados, vincula sessões/dias/decisões e ajusta só sessões abertas. Idempotente (marcador).

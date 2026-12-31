@@ -56,6 +56,10 @@ A1 e A2 abrem com **Supino haltere inclinado**, 4 séries de 8–12 (kg por halt
 
 Ordem do proprietário (30/11/2026): a semana começa na terça e termina no domingo. Segunda 30/11 sem musculação; ter A1, qua B1, qui C1, sex A2, sáb B2, dom C2 (`TRAINING_EXCEPTIONS` em `src/domain/training.ts`). Reagendamentos do ciclo continuam prevalecendo. A partir de 07/12 volta o calendário fixo.
 
+## Dia 1 em 01/01/2027
+
+Ordem do proprietário (31/12/2026). O Dia 1 abre um projeto novo: ciclo de 12 semanas (`training-anchor-2027-01-01`) de 01/01 a 25/03/2027, sem herdar a recuperação do ciclo de dezembro, que termina em 31/12. **Volume completo e RIR 1–2 em todas as sessões**, sem semanas de recuperação nem periodização; o ajuste de séries salvo não se aplica desde o Dia 1. A divisão segue o dia da semana (Dia 1 = sexta, B2). As cargas registradas continuam alimentando a sugestão.
+
 ## Semana 1 em 06/12/2026
 
 Ordem do proprietário (05/12/2026): a semana 1 começa no domingo 06/12/2026. O ciclo de 23/11 termina em 05/12 com o que foi executado (sessões encerradas intactas). Novo ciclo `training-anchor-2026-12-06` (`TRAINING_ANCHOR_DEC`, `anchorTrainingCycle`): semanas de 7 dias contadas a partir de 06/12, então cada semana vai de domingo a sábado; como domingo é descanso no calendário fixo, as sessões de cada semana são as de segunda a sábado, e a semana 1 ainda inclui o C2 de 06/12 (último dia da semana de exceção).

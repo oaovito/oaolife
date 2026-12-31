@@ -1,13 +1,13 @@
 import { Activity, ArrowRight, Check, Sparkles } from 'lucide-react';
 import { weeklyWeight } from '../domain/daily';
 import { cycleForDate, schedule, today } from '../domain/training';
-import { WEEKS } from '../domain/plan';
+import { trainingWeek } from '../domain/plan';
 import { confirmDay, mutate } from '../storage/db';
 import { dayReport } from '../domain/analytics';
 import { recoveryInsights } from '../domain/progression';
 import { Panel, formatDate, type PageProps } from './shared';
 export function DayOverview({data,date,go,run}:PageProps){
- const plan=schedule(cycleForDate(data,date),date),week=plan.week?WEEKS[plan.week-1]:null;
+ const plan=schedule(cycleForDate(data,date),date),week=plan.week?trainingWeek(plan.week,date):null;
  const avg=weeklyWeight(data,date),insights=recoveryInsights(data,date),report=dayReport(data,date);
  return <section className="settings-day-overview" aria-label="Acompanhamento e fechamento do dia">
 <details className="home-extras"><summary>Ciclo e acompanhamento</summary><div className="home-lower"><Panel><div className="section-heading"><span className="eyebrow">SEU CICLO</span><Sparkles size={18}/></div><h3>{week?`Semana ${week.week} de 12`:'Calendário alinhado. Ciclo a definir.'}</h3><p>{week?`${week.goal} · ${Math.round(week.volume*100)}% das séries · RIR ${week.rir.join('–')}`:'Seg a sáb · A1, B1, C1, A2, B2, C2. Configure separadamente a semana da periodização.'}</p><button className="text-button" onClick={()=>go('plan')}>{week?'Ver planejamento':'Configurar ciclo'}<ArrowRight size={16}/></button></Panel><Panel><div className="section-heading"><span className="eyebrow">ACOMPANHAMENTO</span><Activity size={18}/></div><h3>{avg.average?`${avg.average.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg`:'Evolução'}</h3><p>{avg.count?`Média dos últimos 7 dias · ${avg.count}/7 medições${avg.complete?'':' · incompleta'}`:'Registre peso, medidas e recuperação. Gráficos só com dados reais.'}</p><button className="text-button" onClick={()=>go('progress')}>Registrar e acompanhar<ArrowRight size={16}/></button></Panel></div>
