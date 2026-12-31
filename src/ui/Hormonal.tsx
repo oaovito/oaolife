@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, RotateCcw, Save } from 'lucide-react';
 import { programWeekdays } from '../domain/exceptionWeek';
-import { INFORMED_HORMONAL_PLAN, planForDay, registerHormonalDay } from '../domain/hormonal';
+import { INFORMED_HORMONAL_PLAN, planForDay, registerHormonalDay, visibleHormonalLogs } from '../domain/hormonal';
 import { cycleForDate, schedule } from '../domain/training';
 import { ensureDay, mutate } from '../storage/db';
 import { now, today, uid } from '../domain/training';
@@ -45,7 +45,7 @@ export function Hormonal({data,date,run,go}:PageProps) {
      d.hormonalLogs.push({id:uid(),date:actualDate,week,entryId:selected.id,substance:selected.substance,doseMg:dose,notes:String(f.get('notes')||''),at:now()});
     }),'Administração registrada localmente.').then(ok=>{if(ok)form.reset();});
    }}><Field label="Substância registrada"><select name="entry" required><option value="">Selecione</option>{protocol.entries.map(e=><option key={e.id} value={e.id}>{e.substance} · {e.frequency==='daily'?'oral diário':e.weekday===null?'segundo dia não informado':weekdays[e.weekday]}</option>)}</select></Field><div className="form-grid"><Field label="Data da administração"><input name="date" type="date" defaultValue={date} max={today()} required/></Field><Field label="Quantidade realmente administrada (mg)"><input name="dose" type="number" inputMode="decimal" min="0.01" max="10000" step="any" required/></Field></div><Field label="Observações da administração"><textarea name="notes" maxLength={5000}/></Field><button type="submit" className="secondary"><Save size={20} aria-hidden="true"/>Salvar administração realizada</button></form></details>
-   <h3>Administrações registradas</h3>{data.hormonalLogs.length?data.hormonalLogs.map(log=><div key={log.id} className="history-item"><strong>{log.date} · {log.substance}</strong><span>{log.doseMg} mg · semana {log.week}<br/>{log.notes}<button className="text-button" onClick={()=>run(()=>mutate('Desfazer administração hormonal',log.id,d=>{d.hormonalLogs=d.hormonalLogs.filter(v=>v.id!==log.id);delete ensureDay(d,log.date).declarations.hormonal;}),'Registro desfeito; alteração mantida na auditoria local.')}>Desfazer registro</button></span></div>):<p>Nenhuma administração registrada.</p>}
+   <h3>Administrações registradas</h3>{visibleHormonalLogs(data,date).length?visibleHormonalLogs(data,date).map(log=><div key={log.id} className="history-item"><strong>{log.date} · {log.substance}</strong><span>{log.doseMg} mg · semana {log.week}<br/>{log.notes}<button className="text-button" onClick={()=>run(()=>mutate('Desfazer administração hormonal',log.id,d=>{d.hormonalLogs=d.hormonalLogs.filter(v=>v.id!==log.id);delete ensureDay(d,log.date).declarations.hormonal;}),'Registro desfeito; alteração mantida na auditoria local.')}>Desfazer registro</button></span></div>):<p>Nenhuma administração registrada.</p>}
  </Panel></CompletedTask></>;
 }
 

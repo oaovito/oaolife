@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Minus, X } from 'lucide-react';
 import { compareWeek, MODULE_LABELS, reportWeeks, streak, weekReport, weekStart, type ModuleKey, type WeekReport } from '../domain/weeklyReport';
 import { cycleForDate, schedule } from '../domain/training';
-import { WEEKS } from '../domain/plan';
+import { isFixedVolume, trainingWeek } from '../domain/plan';
 import { nutritionTotals } from '../domain/nutrition';
 import { CARDIO_SESSION_MINUTES, CARDIO_WEEKLY_MINUTES, CARDIO_DAY_NAMES, weekCardioException } from '../domain/cardio';
 import { HORMONAL_WEEKDAYS, makeDay } from '../domain/daily';
@@ -86,11 +86,11 @@ export function WeeklyReports({data,date}:Pick<PageProps,'data'|'date'>){
 
 // Situação atual do programa: o que está prescrito e como está sendo cumprido.
 export function Overview({data,date}:Pick<PageProps,'data'|'date'>){
- const cycle=cycleForDate(data,date),plan=schedule(cycle,date),week=plan.week?WEEKS[plan.week-1]:null;
+ const cycle=cycleForDate(data,date),plan=schedule(cycle,date),week=plan.week?trainingWeek(plan.week,date):null;
  const current=weekReport(data,weekStart(date),date),day=data.days.find(d=>d.id===date)??makeDay(data,date),exception=weekCardioException(date);
  const n=day.nutrition?.version==='four-meals-1'?day.nutrition:null,totals=nutritionTotals(day);
  const weights=data.measurements.filter(m=>m.weight!==null).sort((a,b)=>a.date.localeCompare(b.date)),last=weights.at(-1)??null,first=weights[0]??null;
- const policy={full:'integrais em todas as semanas','full-deload':'integrais, 55% nas semanas 4 e 8',periodized:'percentual semanal do ciclo'}[data.settings.setPolicy];
+ const policy=isFixedVolume(date)?'integrais todos os dias, sem variação de volume ou RIR':{full:'integrais em todas as semanas','full-deload':'integrais, 55% nas semanas 4 e 8',periodized:'percentual semanal do ciclo'}[data.settings.setPolicy];
  const s=(k:ModuleKey)=>streak(data,k,date);
  return <>
   <Panel className="report-head"><span className="ops-tag">SITUAÇÃO ATUAL · {formatDate(date)}</span><div className="metric-grid">

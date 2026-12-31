@@ -18,7 +18,7 @@ describe('semana 1 a partir de 06/12/2026',()=>{
   expect(schedule(c,'2026-12-06').template).toBe('C2');expect(schedule(c,'2026-12-07').template).toBe('A1');expect(schedule(c,'2026-12-13').template).toBeNull();
   const w1=makeWorkout(data,'2026-12-07')!,w4=makeWorkout(data,'2026-12-28')!;
   expect(w1.week).toBe(1);expect(w1.volume).toBe(1);expect(w4.week).toBe(4);expect(w4.volume).toBe(setFactor('full-deload',4));expect(sets(w4)).toBeLessThan(sets(w1));
-  expect(makeWorkout(data,'2027-01-25')!.volume).toBe(.55);expect(makeWorkout(data,'2026-12-21')!.volume).toBe(1);
+  expect(makeWorkout(data,'2027-01-25')!.volume).toBe(1);expect(makeWorkout(data,'2026-12-21')!.volume).toBe(1);
   assertIntegrity(data);
  });
  it('preserva o executado até 05/12 e ajusta só sessão aberta de 06/12; idempotente',()=>{

@@ -1,4 +1,5 @@
 import type { AppData, HormonalProtocol } from './model';
+import { DAY_ONE } from './programDay';
 
 // Plano informado pelo usuário. Não representa administrações realizadas.
 // Plano anterior (até 26/11/2026), mantido só para reconhecer dados antigos.
@@ -88,6 +89,10 @@ export function activateHormonalPlan(data:AppData):boolean {
  data.adjustments.push({id:HORMONAL_PLAN_UPDATE,at:new Date().toISOString(),kind:'Plano hormonal informado',detail:'Plano de segunda e quinta aplicado; registros anteriores preservados.'});
  return true;
 }
+
+// Projeto novo no Dia 1 (31/12/2026): desde 01/01/2027 a tela lista só os registros do projeto. Os anteriores
+// continuam guardados e aparecem ao consultar uma data até 31/12/2026.
+export function visibleHormonalLogs(data:AppData,date:string){return date<DAY_ONE?data.hormonalLogs:data.hormonalLogs.filter(l=>l.date>=DAY_ONE);}
 
 // Itens do plano para o dia da semana da data (segunda ou quinta). Em outros dias (exceção),
 // usa o modelo indicado.

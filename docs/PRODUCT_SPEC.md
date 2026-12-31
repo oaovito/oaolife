@@ -31,7 +31,8 @@ Não apresentar redução localizada de gordura como mecanismo possível.
   Referência fixa 17/10/2026 = C2.
 - Plano `original-1` em `src/domain/plan.ts` (exercícios, séries, faixas, cargas, FST-7
   em crucifixo A1 e lateral média A2).
-- Ciclo de 12 semanas iniciado em **06/12/2026** (semana 1; ordem do proprietário de 05/12/2026). Semanas de 7 dias a partir do
+- **Dia 1 = 01/01/2027**: projeto novo, ciclo de 12 semanas até 25/03/2027, volume completo e RIR 1–2 todos os dias (TRAINING_PLAN.md).
+- Até 31/12/2026: ciclo de 12 semanas iniciado em **06/12/2026** (semana 1; ordem do proprietário de 05/12/2026). Semanas de 7 dias a partir do
   domingo 06/12; recuperação nas semanas 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O ciclo de 23/11 encerrou em 05/12.
   Periodização define RIR.
 - **Séries exibidas = séries prescritas do plano** nas semanas comuns; 55% nas semanas 4 e 8 de recuperação (`setPolicy='full-deload'`, escolha do proprietário).

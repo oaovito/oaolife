@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Dumbbell, History, Play, RotateCcw, SkipForward, Square } from 'lucide-react';
 import type { CompletedSet, PlannedExercise, WorkoutSession } from '../domain/model';
 import { cycleForDate, schedule, makeWorkout, now, loadSuggestion } from '../domain/training';
-import { ORIGINAL_PLAN, LOAD_LABEL, WEEKS, EXERCISES } from '../domain/plan';
+import { ORIGINAL_PLAN, LOAD_LABEL, trainingWeek, EXERCISES } from '../domain/plan';
 import { progressionFor } from '../domain/progression';
 import { mutate, openWorkout, finishWorkout, reopenWorkout } from '../storage/db';
 import { workoutComplete } from '../domain/daily';
@@ -65,7 +65,7 @@ export function Workout({data,date,run,go}:PageProps) {
    </details>
   </details></Panel>;
  };
- return <><PageTitle eyebrow={plan.template?`TREINAMENTO · ${TRAINING_TIME}`:"TREINAMENTO"} title={plan.template?`${plan.template} · ${template?.title}`:'Descanso'} back={()=>go('home')}><p>{plan.week?`Semana ${plan.week} · ${WEEKS[plan.week-1].goal}`:'Configure a semana da periodização para iniciar séries.'}</p></PageTitle>
+ return <><PageTitle eyebrow={plan.template?`TREINAMENTO · ${TRAINING_TIME}`:"TREINAMENTO"} title={plan.template?`${plan.template} · ${template?.title}`:'Descanso'} back={()=>go('home')}><p>{plan.week?`Semana ${plan.week} · ${trainingWeek(plan.week,date).goal} · RIR ${trainingWeek(plan.week,date).rir.join('–')}`:'Configure a semana da periodização para iniciar séries.'}</p></PageTitle>
   {session&&session.week!==plan.week&&<p className="notice">Registro preservado da semana {session.week} do ciclo anterior. O planejamento atual está na semana {plan.week}.</p>}
   {!plan.template?<Empty>Hoje é dia de descanso.</Empty>:<>
    {!plan.week&&<Panel><h3>Semana do ciclo</h3><button className="primary" onClick={()=>go('plan')}>Configurar periodização</button></Panel>}

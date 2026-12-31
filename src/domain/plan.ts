@@ -1,3 +1,4 @@
+import { DAY_ONE } from './programDay';
 import type { Exercise, Muscle, WorkoutTemplate, TrainingWeek, Meal } from './model';
 const e = (id:string,name:string,muscle:Muscle,sets:number,reps:[number,number],reference:number|null,extra:Partial<Exercise>={}):Exercise => ({ id,name,muscle,sets,reps,reference,mode:'total',compound:false,...extra });
 const vertical=e('supino-vertical','Supino vertical','Peito',3,[6,10],50,{compound:true});
@@ -48,6 +49,12 @@ export const WEEKS:TrainingWeek[] = [
  [0.85,2,3,'Retomada'],[1,1,2,'Sobrecarga'],[1,1,2,'Consolidação'],[0.55,4,5,'Recuperação'],
  [0.9,2,3,'Bloco final'],[1,1,2,'Progressão'],[1,1,2,'Consolidação final'],[0.75,2,3,'Avaliação']
 ].map((r,i)=>({week:i+1,volume:r[0] as number,rir:[r[1],r[2]] as [number,number],goal:r[3] as string}));
+// Desde o Dia 1 (01/01/2027, proprietário): volume completo e o mesmo RIR todo dia, sem periodização. RIR 1–2 é o
+// que o plano já usava nas semanas de volume completo. Datas anteriores mantêm as 12 semanas acima.
+export const FIXED_RIR:[number,number]=[1,2];
+export const isFixedVolume=(date:string)=>date>=DAY_ONE;
+export function trainingWeek(week:number,date:string):TrainingWeek {return isFixedVolume(date)?{week,volume:1,rir:[...FIXED_RIR],goal:'Volume completo'}:WEEKS[week-1];}
+export const isDeload=(week:number,date:string)=>!isFixedVolume(date)&&(week===4||week===8);
 // DADO PESSOAL: plano alimentar antigo. Migrar para repositório privado (docs/PERSONAL_DATA_INVENTORY.md).
 export const LEGACY_MEALS:Meal[]=[
  {id:'m1',title:'Refeição 1',foods:['500 ml de leite integral','2 fatias de pão de forma']},

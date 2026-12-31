@@ -89,15 +89,15 @@ export function Insignia({rank,animate=false}:{rank:Rank;animate?:boolean}){
 }
 
 // Aviso da cópia na nuvem fica dentro do contador (sem ocupar altura extra em Hoje).
-export function RankCounter({rank,total,streak,best,warning,onWarning,onOpen}:{rank:Rank;total:number;streak:number;best:number;warning?:string|null;onWarning?:()=>void;onOpen?:()=>void}){
- return <section className="rank-counter" data-class={rank.klass} data-metal={rank.metal} aria-label={`Dias cumpridos integralmente: ${total}. Patente: ${rank.name}. Sequência atual: ${streak}.`}>
+export function RankCounter({rank,total,warning,onWarning,onOpen}:{rank:Rank;total:number;warning?:string|null;onWarning?:()=>void;onOpen?:()=>void}){
+ return <section className="rank-counter" data-class={rank.klass} data-metal={rank.metal} aria-label={`Dias cumpridos integralmente: ${total}. Patente: ${rank.name}.`}>
   {onOpen?<button type="button" className="rank-badge-button" onClick={onOpen} aria-label={`Ver todas as patentes. Atual: ${rank.name}`}><Insignia rank={rank}/></button>:<Insignia rank={rank}/>}
   {warning&&<button type="button" className="rank-warning" onClick={onWarning} aria-label={warning}>NUVEM PENDENTE</button>}
   <div className="rank-main">
    <span className="ops-tag">DIAS CUMPRIDOS</span>
    <strong className="rank-total">{total}</strong>
    <span className="rank-name">{rank.name}</span>
-   <span className="rank-sub">Sequência {streak}{best>streak?` · recorde ${best}`:''}</span>
+   <span className="rank-sub">Total desde 26/11/2026</span>
   </div>
   <div className="rank-progress" aria-hidden="true">{Array.from({length:10},(_,k)=><i key={k} data-on={k<rank.inLevel}/>)}</div>
   <span className="rank-next">{10-rank.inLevel} {10-rank.inLevel===1?'dia':'dias'} para {rank.nextName}</span>

@@ -55,7 +55,7 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   Totais TACO/TBCA: **2.355 kcal / 230 g proteína**. Meta solicitada ~2.000 kcal.
   Plano de 21/11 (2.637 kcal) permanece nos dias em que valeu (`FOUR_MEAL_PLAN_2111`).
   A divergência é exibida; **nunca** alterar quantidades para "fechar" a meta.
-- **Séries**: cada exercício exibe exatamente as séries do `ORIGINAL_PLAN`
+- **Séries (até 31/12/2026; depois, volume e RIR fixos, ver Contagem de dias)**: cada exercício exibe exatamente as séries do `ORIGINAL_PLAN`
   nas semanas comuns e 55% nas semanas 4 e 8 de recuperação
   (`settings.setPolicy='full-deload'`, padrão escolhido pelo proprietário em
   26/11/2026). Periodização define o RIR. Alternativas (`full`, `periodized`)
@@ -69,13 +69,19 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Abdominal máquina (26/11/2026)**: 3 séries no fim de B1, C1, B2 e C2 = **12 séries/semana** (grupo `Abdômen`).
 - **Carga sugerida (26/11/2026)**: baseada nas cargas das últimas 5 semanas; sugere aumentar
   quando a carga vem subindo nas últimas sessões (`loadSuggestion`, TRAINING_PLAN.md).
+- **Contagem de dias (31/12/2026)**: **Dia 1 = 01/01/2027**, contínua (`programDay`, `src/domain/programDay.ts`), exibida no
+  topo, em Hoje e no calendário do Plano. É só numeração: treino, cardio, rotinas e registro hormonal seguem o dia da
+  semana como antes (Dia 1 = sexta, Dia 2 = sábado…). **Dia 1 é um projeto novo**: ciclo de 12 semanas na semana 1
+  (`TRAINING_MARKER_DAY_ONE`; término 25/03/2027), **volume completo e RIR 1–2 em todas as sessões, sem
+  recuperação nem periodização** (`trainingWeek`, `isFixedVolume` em `plan.ts`), cargas mantidas como referência e
+  registro hormonal sem o histórico anterior na tela (`visibleHormonalLogs`; nada é apagado). Não confundir com o contador de dias cumpridos.
 - **Cardio (rígido)**: segunda, terça, quinta, sexta e domingo, **60 min** cada
   (5 × 60 = **300 min/semana**); quarta e sábado sem cardio. Cada sessão só
   conclui com a meta do próprio dia; minutos extras não compensam outro dia.
   Velocidade mínima 5,0 km/h só na esteira (`src/domain/cardio.ts`).
   **Exceções pontuais** só por ordem do proprietário, em `CARDIO_EXCEPTIONS` (minutos fixos por data;
   `reconcileCardioPlan` ajusta dias já criados).
-- **Ciclo (05/12/2026)**: semana 1 começa em **06/12/2026** (`TRAINING_ANCHOR_DEC`, `training.ts`); semanas de 7 dias
+- **Ciclo até 31/12/2026 (05/12/2026)**: semana 1 começa em **06/12/2026** (`TRAINING_ANCHOR_DEC`, `training.ts`); semanas de 7 dias
   a partir desse domingo; recuperação nas semanas 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O contador de dias
   cumpridos não reinicia.
 - **Semana de exceção 01–06/12/2026 (30/11/2026)**: a semana começa na terça e termina no domingo; segunda 30/11
@@ -107,6 +113,8 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   (`src/domain/routines.ts`, campo `routines` do dia). ManCare: Barba aos domingos. Cuidado Casa:
   Louça e Lixo todos os dias; Aspirador ter/qui; Roupa 1 e Roupa 2 seg/qua/sex (duas caixas, um toque cada; desde 27/11/2026, substitui a máquina em etapas). Contam no dia cumprido, nas patentes e nos relatórios. Item novo entra
   em `ROUTINE_BLOCKS` com a data `since`; dias anteriores não mudam.
+- **Ícone (31/12/2026)**: fundo laranja de alta visibilidade com três divisas pretas, para se destacar na tela do iPhone
+  (`public/icon.svg` e PNGs). Não voltar a fundo escuro.
 - **Ajustes** não exibe tutorial de instalação no iPhone (removido a pedido).
 - **Hoje** mostra só os blocos do programa do dia (blocos "Não programado" ficam ocultos).
 - **Registro hormonal**: só segunda e quinta, com o plano informado pré-preenchido
@@ -120,7 +128,7 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Registros duráveis (26/11/2026, permanente)**: tudo é salvo automaticamente fora do
   aparelho, cifrado, no ramo `dados` (`api/sync.ts`, `src/storage/sync.ts`, SYNC.md). Retenção
   ilimitada, sem expiração nem poda; envios só acrescentam/atualizam. Sem lembretes de backup manual.
-- **Contador de dias cumpridos**: elemento de maior destaque em Hoje. Conta dias com todo o
+- **Contador de dias cumpridos**: elemento de maior destaque em Hoje. Exibe só o total de dias perfeitos, nunca a sequência (31/12/2026). Conta dias com todo o
   programa do dia concluído desde 26/11/2026, sem limite e independente do plano atual; patente
   nova a cada 10 dias (`src/domain/rank.ts`, `perfectDays` em `weeklyReport.ts`). 101 patentes até o
   dia 1000: Exército (0–169), Marechal I–III (170–199), 8 ordens × graus I–X (200–999; ordem nova a

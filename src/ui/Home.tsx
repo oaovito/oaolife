@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { AlarmClock, AlertTriangle, BarChart3, ChevronRight, ClipboardList, Check, Dumbbell, Droplets, Footprints, House, Scale, Scissors, Utensils, Wind } from 'lucide-react';
 import { summaries, dayComplete, makeDay } from '../domain/daily';
 import { cycleForDate, schedule, makeWorkout } from '../domain/training';
-import { ORIGINAL_PLAN, WEEKS } from '../domain/plan';
+import { ORIGINAL_PLAN, trainingWeek } from '../domain/plan';
 import { nutritionTotals } from '../domain/nutrition';
 import { waterConsumed, waterGoal } from '../domain/hydration';
 import { weeklyCardio } from '../domain/cardio';
 import type { BlockKey, BlockSummary } from '../domain/model';
 import { isSunday, perfectDays, recordWeight, reportReleased, weekStart } from '../domain/weeklyReport';
 import { syncAlert, useSyncState } from './CloudSync';
+import { programDay } from '../domain/programDay';
 import { rankFor } from '../domain/rank';
 import { Promotion, RankCounter, usePromotion } from './RankBadge';
 import { uid, today } from '../domain/training';
@@ -95,8 +96,8 @@ export function Home({data,date,go,run}:PageProps){
 
  const open=showDone===date;
  return <div className="home-page command">
-  <header className="ops-header"><span className="ops-tag">{new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00')).replace(/\./g,'')}{plan.template&&plan.week?` · Semana ${plan.week} · ${WEEKS[plan.week-1].goal} · RIR ${WEEKS[plan.week-1].rir.join('–')}`:plan.template?' · Configure a semana no Plano':''}</span><h1>{plan.template?<><span className="ops-code">{plan.template}</span> {template?.title}</>:'Descanso da musculação'}</h1></header>
-  <RankCounter rank={rank} {...perfect} warning={syncWarning} onWarning={()=>go('settings')} onOpen={()=>openReports(go,'ranks')}/>
+  <header className="ops-header"><span className="ops-tag">{programDay(date)!==null&&`Dia ${programDay(date)} · `}{new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00')).replace(/\./g,'')}{plan.template&&plan.week?` · Semana ${plan.week}${programDay(date)===null?` · ${trainingWeek(plan.week,date).goal}`:''} · RIR ${trainingWeek(plan.week,date).rir.join('–')}`:plan.template?' · Configure a semana no Plano':''}</span><h1>{plan.template?<><span className="ops-code">{plan.template}</span> {template?.title}</>:'Descanso da musculação'}</h1></header>
+  <RankCounter rank={rank} total={perfect.total} warning={syncWarning} onWarning={()=>go('settings')} onOpen={()=>openReports(go,'ranks')}/>
   {promotion&&<Promotion rank={promotion} day={promotion.startDay} onClose={closePromotion}/>}
   <section className="mission" aria-label="Situação do dia">
    <div className="mission-status"><span className="ops-tag">{complete?'MISSÃO CUMPRIDA':'STATUS DA MISSÃO'}</span><strong className="mission-count">{done.length}<span>/{scheduled.length}</span></strong><span className="mission-label">módulos concluídos</span></div>
