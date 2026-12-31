@@ -1,11 +1,13 @@
 import { programWeekdays } from './exceptionWeek';
 import type { DailyLog } from './model';
+import { DAY_ONE } from './programDay';
+import { formatStudy, studyMinutes } from './study';
 
 // Blocos de rotina (26/11/2026, proprietário): itens fixos por dia da semana, marcados com um toque.
 // Valem a partir de ROUTINES_SINCE; dias anteriores não mudam. Novos itens entram aqui, com a data
 // em que passam a valer (`since`), sem alterar dias já registrados.
 export const ROUTINES_SINCE='2026-11-26';
-export type RoutineBlock='despertar'|'mancare'|'casa';
+export type RoutineBlock='despertar'|'estudo'|'mancare'|'casa';
 // Despertar (26/11/2026, proprietário): horário fixo de acordar, 06:00, todos os dias, a partir de 27/11/2026.
 export const WAKE_TIME='06:00';
 // `legacy`: chaves de um registro anterior que também contam como item concluído (nada é apagado).
@@ -18,6 +20,8 @@ export const LEGACY_LAUNDRY_STEPS=['lavar','estender','recolher','dobrar','guard
 const laundry=(n:number):RoutineItem=>({id:`roupa${n}`,name:`Roupa ${n}`,weekdays:[1,3,5],since:'2026-11-26',legacy:LEGACY_LAUNDRY_STEPS.map(k=>`roupa.${n}.${k}`)});
 export const ROUTINE_BLOCKS:Record<RoutineBlock,{title:string;items:RoutineItem[]}>={
  despertar:{title:'Despertar',items:[{id:'despertar',name:`Despertar ${WAKE_TIME}`,weekdays:EVERY_DAY,since:'2026-11-27'}]},
+ // Estudar: um toque confirma a duração do dia (`STUDY_PLAN`, study.ts), que aparece no nome do item.
+ estudo:{title:'Estudar',items:[{id:'estudo',name:'Estudar',weekdays:EVERY_DAY,since:DAY_ONE}]},
  mancare:{title:'ManCare',items:[{id:'barba',name:'Barba',weekdays:[0],since:ROUTINES_SINCE}]},
  casa:{title:'Cuidado Casa',items:[
   {id:'louca',name:'Louça',weekdays:EVERY_DAY,since:ROUTINES_SINCE},
@@ -30,7 +34,9 @@ export const ROUTINE_BLOCKS:Record<RoutineBlock,{title:string;items:RoutineItem[
 export const ROUTINE_KEYS=Object.keys(ROUTINE_BLOCKS) as RoutineBlock[];
 export function routineItems(block:RoutineBlock,date:string):RoutineItem[]{
  const days=programWeekdays(date);
- return ROUTINE_BLOCKS[block].items.filter(i=>date>=i.since&&i.weekdays.some(w=>days.includes(w)));
+ const items=ROUTINE_BLOCKS[block].items.filter(i=>date>=i.since&&i.weekdays.some(w=>days.includes(w)));
+ if(block!=='estudo')return items;
+ const minutes=studyMinutes(date);return minutes===null?[]:items.map(i=>({...i,name:`${i.name} ${formatStudy(minutes)}`}));
 }
 export function routineDone(day:DailyLog|undefined,item:RoutineItem){
  return !!day?.routines[item.id]?.done||(!!item.legacy?.length&&item.legacy.every(k=>!!day?.routines[k]?.done));

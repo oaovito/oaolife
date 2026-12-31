@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlarmClock, AlertTriangle, BarChart3, ChevronRight, ClipboardList, Check, Dumbbell, Droplets, Footprints, House, Scale, Scissors, Utensils, Wind } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BarChart3, BookOpen, ChevronRight, ClipboardList, Check, Dumbbell, Droplets, Footprints, House, Scale, Scissors, Utensils, Wind } from 'lucide-react';
 import { summaries, dayComplete, makeDay } from '../domain/daily';
 import { cycleForDate, schedule, makeWorkout } from '../domain/training';
 import { ORIGINAL_PLAN, trainingWeek } from '../domain/plan';
@@ -36,10 +36,11 @@ const MODULES:Module[]=[
  {key:'cardio',code:'04',title:'Cardio',icon:Footprints},
  {key:'mobility',code:'05',title:'Postura',icon:Wind},
  {key:'hormonal',code:'06',title:'Registro hormonal',icon:ClipboardList},
- {key:'mancare',code:'07',title:'ManCare',icon:Scissors},
- {key:'casa',code:'08',title:'Cuidado Casa',icon:House},
+ {key:'estudo',code:'07',title:'Estudar',icon:BookOpen},
+ {key:'mancare',code:'08',title:'ManCare',icon:Scissors},
+ {key:'casa',code:'09',title:'Cuidado Casa',icon:House},
 ];
-const isRoutine=(key:BlockKey):key is RoutineBlock=>key==='despertar'||key==='mancare'||key==='casa';
+const isRoutine=(key:BlockKey):key is RoutineBlock=>key in ROUTINE_BLOCKS;
 const int=(v:number)=>Math.round(v).toLocaleString('pt-BR');
 const liters=(ml:number)=>(ml/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
 type Figure={value:string;unit:string;detail:string;remaining:string;progress:number;max:number};
@@ -79,7 +80,7 @@ export function Home({data,date,go,run}:PageProps){
  const perfect=useMemo(()=>perfectDays(data,date),[data,date]),rank=useMemo(()=>rankFor(perfect.total),[perfect.total]);
  const {promotion,close:closePromotion}=usePromotion(rank,date===today());
 
- // ManCare e Cuidado Casa: cada item é marcado direto em Hoje, com um toque.
+ // Estudar, ManCare e Cuidado Casa: cada item é marcado direto em Hoje, com um toque.
  const routineCard=(m:Module&{key:RoutineBlock})=>{const b=blocks[m.key],Icon=m.icon,s=state(b),items=routineItems(m.key,date);
   return <section key={m.key} id={`module-${m.key}`} className={`module module-routine module-${m.key}`} data-state={s} aria-label={`${m.title}: ${b.status}. ${b.done}/${b.total}`}>
    <span className="module-head"><Icon size={16} aria-hidden="true"/><span className="module-code">{m.code}</span><span className="module-title">{m.title}</span><span className="module-status">{s==='done'&&<Check size={12} aria-hidden="true"/>}{b.done}/{b.total}</span></span>
