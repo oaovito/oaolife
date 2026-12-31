@@ -31,6 +31,8 @@ Autorização segura pela CLI Vercel na conta existente. O MCP Vercel não teve 
 
 Não há aprovação automática de código. Fluxo de manutenção: branch → PR → CI e prévia → revisão → merge → produção nativa Vercel → verificação da URL. Consultas administrativas de branch protection retornaram 403; não se afirma que checks obrigatórios foram configurados. Respeitar as regras efetivas do repositório e conferir os checks antes de cada merge.
 
+**Conferir cada publicação:** `gh api repos/oaovito/oaolife/commits/main/status` deve trazer o contexto `Vercel` em `success`. Em 31/12/2026 o merge do PR #31 (0dec695) ficou sem nenhum registro da Vercel por mais de 13 minutos; o normal é menos de 1 minuto. Sem registro, publicar por Redeploy no painel da Vercel ou pelo próximo merge em `main`.
+
 GitHub Actions mantém `.github/workflows/ci.yml`. `.github/workflows/deploy.yml` preserva Pages como **fallback manual** por workflow_dispatch após Vercel validada, evitando publicação automática duplicada. O deploy nativo Vercel não precisa de segredo GitHub Actions VERCEL_TOKEN.
 
 ## Rotas, cache e atualizações
