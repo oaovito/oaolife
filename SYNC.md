@@ -18,11 +18,23 @@ automática, para acompanhamento de anos. Retenção ilimitada; nada expira nem 
 - **Criptografia**: código de recuperação de 160 bits (32 caracteres) gerado no aparelho. Dele saem,
   por SHA-256, o identificador enviado ao servidor, a chave AES-256-GCM e o sal dos nomes de
   arquivo. Conteúdo: gzip + AES-GCM. O servidor e o GitHub só veem dados cifrados e nomes opacos.
-- **Recuperação**: Ajustes → "Recuperar da nuvem" com o código. Antes, os dados locais são guardados
-  em `db.snapshots` (`pre-cloud-…`). Fusão: partes de datas diferentes se somam; a mesma data
-  enviada por dois aparelhos fica com a última versão (as anteriores seguem no histórico git).
-- **Limites**: até ~3,5 MB por envio; uma foto isolada maior que isso fica só no aparelho e o app
-  informa. Falhas aparecem como alerta em Hoje e em Ajustes.
+- **Chave fora do app (01/01/2027)**: o código é guardado em uma passkey nas Senhas do iCloud
+  (`src/storage/passkey.ts`), no campo `user.id`, devolvido só após Face ID. Sobrevive à remoção do app
+  e acompanha o proprietário em outro iPhone. Ativação em dois toques: criar e ler de volta; só então a
+  chave conta como protegida (`keySecured`). A passkey vale para o domínio do app: **mudar de domínio
+  exige criar outra** (o código continua valendo). A extensão PRF não é usada de propósito: há relatos
+  de resultados diferentes entre aparelhos Apple com a mesma passkey.
+- **Abertura de instalação nova** (`KeyGate`): oferece a recuperação antes de qualquer registro, e nada é
+  enviado até a escolha, para não criar uma cópia vazia à parte. Instalação em uso com a chave só no
+  aparelho recebe o pedido de ativação na abertura e o aviso em Hoje até ativar.
+- **Recuperação**: Face ID ou código. Antes, os dados locais vão para `db.snapshots` (`pre-cloud-…`).
+  Os registros são **somados** (`mergeRecords.ts`), nunca substituídos: dias ausentes entram; no mesmo dia
+  vale, em cada bloco, o lado mais adiantado; configurações vêm do lado com mais dias. Código de outra
+  cópia digitado com a chave já protegida traz os registros para a cópia atual, sem trocar a chave.
+- **Um aparelho por vez**: o app envia, mas não baixa sozinho. Dois aparelhos abertos com a mesma chave
+  gravam por cima um do outro na mesma data (as versões anteriores seguem no histórico git).
+- **Limites**: até ~3,5 MB por envio. Foto maior é dividida em blocos (`splitChunks`) e remontada na
+  recuperação, que baixa em lotes por tamanho. Falhas aparecem como alerta em Hoje e em Ajustes.
 - **Configuração (Vercel)**: `GITHUB_DATA_TOKEN` = token fine-grained com permissão *Contents:
   read and write* só neste repositório. Sem ele a função responde 503 e o app avisa.
 

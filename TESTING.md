@@ -204,3 +204,9 @@ regressão de interface aprovados. Auditoria de produção sem vulnerabilidades.
   C2 da semana de exceção como dia 1, sessões encerradas até 05/12 intactas, sessão aberta de 06/12 ajustada sem
   perder séries, migração idempotente em banco existente. Expectativas de `training-week23` e `load-suggestion`
   atualizadas para o novo calendário.
+
+## Chave dos registros (Face ID)
+
+`e2e/key-access.spec.ts` usa o autenticador virtual do Chromium (CDP) em `localhost`, pois passkeys não aceitam
+endereço IP, e simula `/api/sync` em memória. Os demais testes começam com a tela de chave já vista
+(`storageState` em `playwright.config.ts`). O Face ID real do iPhone não é coberto pela automação.

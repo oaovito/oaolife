@@ -589,3 +589,13 @@ html,body{overscroll-behavior-x:none}
 .command>.module-despertar{flex-direction:row;align-items:center;gap:10px}
 .command>.module-despertar .module-head{flex:1}
 @media(max-width:760px){.command>.module-despertar.module-despertar{padding-top:5px;padding-bottom:5px}}
+/* Tela de chave: recuperação dos registros na abertura de uma instalação nova. */
+.key-gate{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.key-gate-body{width:100%;max-width:420px;display:grid;gap:14px;justify-items:stretch}
+.key-gate-body>svg{color:var(--signal)}
+.key-gate h1{font-family:var(--font-display);font-size:2.1rem;line-height:1.05;text-transform:uppercase;margin:0}
+.key-gate p{margin:0}
+.key-gate .primary{min-height:54px;justify-content:center}
+.key-gate details form{display:grid;gap:12px;margin-top:10px}
+.key-gate summary,.key-gate .text-button{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.key-gate-error{border-left:3px solid var(--danger,var(--amber));padding:.5rem .7rem}
