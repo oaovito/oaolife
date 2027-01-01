@@ -95,16 +95,19 @@ export function Home({data,date,go,run}:PageProps){
    <span className="module-foot"><span>{f.remaining}</span><ChevronRight size={16} aria-hidden="true"/></span>
   </button>;};
 
- const open=showDone===date;
+ const open=showDone===date,dayNumber=programDay(date);
+ const dateLabel=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(date+'T12:00:00')).replace(/\./g,'').replace(/ de /g,' ');
+ const counter=<RankCounter rank={rank} total={perfect.total} day={dayNumber} dateLabel={dateLabel} warning={syncWarning} onWarning={()=>go('settings')} onOpen={()=>openReports(go,'ranks')}/>;
  return <div className="home-page command">
-  <header className="ops-header"><span className="ops-tag">{programDay(date)!==null&&`Dia ${programDay(date)} · `}{new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00')).replace(/\./g,'')}{plan.template&&plan.week?` · Semana ${plan.week}${programDay(date)===null?` · ${trainingWeek(plan.week,date).goal}`:''} · RIR ${trainingWeek(plan.week,date).rir.join('–')}`:plan.template?' · Configure a semana no Plano':''}</span><h1>{plan.template?<><span className="ops-code">{plan.template}</span> {template?.title}</>:'Descanso da musculação'}</h1></header>
-  <RankCounter rank={rank} total={perfect.total} warning={syncWarning} onWarning={()=>go('settings')} onOpen={()=>openReports(go,'ranks')}/>
+  <header className="ops-header"><span className="ops-tag">{new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00')).replace(/\./g,'')}{plan.template&&plan.week?` · Semana ${plan.week}${dayNumber===null?` · ${trainingWeek(plan.week,date).goal}`:''} · RIR ${trainingWeek(plan.week,date).rir.join('–')}`:plan.template?' · Configure a semana no Plano':''}</span><h1>{plan.template?<><span className="ops-code">{plan.template}</span> {template?.title}</>:'Descanso da musculação'}</h1></header>
+  {dayNumber===null&&counter}
   {promotion&&<Promotion rank={promotion} day={promotion.startDay} onClose={closePromotion}/>}
   <section className="mission" aria-label="Situação do dia">
    <div className="mission-status"><span className="ops-tag">{complete?'MISSÃO CUMPRIDA':'STATUS DA MISSÃO'}</span><strong className="mission-count">{done.length}<span>/{scheduled.length}</span></strong><span className="mission-label">módulos concluídos</span></div>
    <div className="mission-track" aria-hidden="true">{scheduled.map(m=><i key={m.key} data-state={state(blocks[m.key])} title={m.title}/>)}</div>
    {next?.key==='despertar'?<button className="primary next-action" aria-pressed={false} onClick={()=>void run(()=>editDay(date,'Despertar 06:00',d=>{toggleRoutine(d,'despertar','despertar',new Date().toISOString());}))}><span><small>PRÓXIMA AÇÃO · UM TOQUE CONFIRMA</small>Despertar 06:00 · acordei às 6h</span><Check size={20} aria-hidden="true"/></button>:next?<button className="primary next-action" onClick={()=>isRoutine(next.key)?document.getElementById(`module-${next.key}`)?.querySelector<HTMLButtonElement>('.routine-item[aria-pressed=false]')?.focus():go(next.key==='meals'||next.key==='water'?'routine':next.key as Page)}><span><small>PRÓXIMA AÇÃO</small>{next.title} · {isRoutine(next.key)?routineItems(next.key,date).filter(i=>!routineDone(day,i)).map(i=>i.name).join(', '):figure(next.key).remaining}</span><ChevronRight size={20} aria-hidden="true"/></button>:<p className="mission-done"><Check size={18} aria-hidden="true"/>Missão do dia cumprida. Nada pendente.</p>}
   </section>
+  {dayNumber!==null&&counter}
   {isSunday(date)&&<WeighIn data={data} date={date} run={run}/>}
   {reportReleased(data,weekStart(date),date)&&isSunday(date)&&<button className="secondary report-ready" onClick={()=>openReports(go)}><BarChart3 size={18} aria-hidden="true"/>Relatório da semana disponível<ChevronRight size={18} aria-hidden="true"/></button>}
   {alerts.length>0&&<ul className="alerts" aria-label="Alertas">{alerts.map(a=><li key={a}><AlertTriangle size={15} aria-hidden="true"/><span>{a}</span></li>)}</ul>}

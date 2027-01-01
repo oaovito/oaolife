@@ -461,6 +461,22 @@ html,body{overscroll-behavior-x:none}
 .insignia-grade .pip{fill:none;stroke:var(--rank);stroke-width:.7;opacity:.5}
 .insignia-grade .pip.on{fill:var(--rank);opacity:1}
 .insignia-shine{fill:#fff;opacity:0;pointer-events:none}
+/* Contagem de dias (Dia N): número grande no centro da tela Hoje. */
+.rank-counter.day-hero{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:'side day done' 'progress progress progress' 'next next next';text-align:center}
+.day-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0}
+.day-hero .day-side .rank-name{font-size:1rem}.day-hero .day-side .ops-tag{color:var(--muted);line-height:1.25}
+.day-done{font-family:var(--font-display);font-weight:700;font-size:2.4rem;line-height:.95;font-variant-numeric:tabular-nums;color:var(--text)}
+.day-count{display:flex;flex-direction:column;align-items:center;padding:0 10px}
+.day-count span{font-family:var(--font-display);font-weight:700;font-size:1.4rem;line-height:1;text-transform:uppercase;letter-spacing:.22em;margin-right:-.22em;color:var(--signal)}
+.day-count strong{font-family:var(--font-display);font-weight:700;font-size:7rem;line-height:.84;font-variant-numeric:tabular-nums;color:var(--text)}
+.day-count small{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.day-hero .rank-next{text-align:center}
+.day-hero .rank-warning{position:static;padding:0 6px;line-height:1.2}
+@media(max-width:760px){
+ .rank-counter.day-hero{grid-template-areas:'side day done' 'progress progress progress';gap:3px 6px;padding:4px 10px 6px}
+ .day-hero .insignia{width:46px;height:46px}.day-hero .day-side .rank-name{font-size:.86rem}.day-hero .day-side .ops-tag{font-size:.58rem}
+ .day-done{font-size:1.9rem}.day-count span{font-size:.95rem}.day-count strong{font-size:4.8rem}.day-count small{font-size:.62rem;line-height:1.2}
+}
 .rank-badge-button{grid-area:badge;padding:0;border:0;background:none;min-width:44px;min-height:44px;cursor:pointer;line-height:0}
 .rank-badge-button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 /* Brilho periódico do metal nas ordens (desligado com movimento reduzido). */

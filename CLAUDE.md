@@ -69,8 +69,8 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Abdominal máquina (26/11/2026)**: 3 séries no fim de B1, C1, B2 e C2 = **12 séries/semana** (grupo `Abdômen`).
 - **Carga sugerida (26/11/2026)**: baseada nas cargas das últimas 5 semanas; sugere aumentar
   quando a carga vem subindo nas últimas sessões (`loadSuggestion`, TRAINING_PLAN.md).
-- **Contagem de dias (31/12/2026)**: **Dia 1 = 01/01/2027**, contínua (`programDay`, `src/domain/programDay.ts`), exibida no
-  topo, em Hoje e no calendário do Plano. É só numeração: treino, cardio, rotinas e registro hormonal seguem o dia da
+- **Contagem de dias (31/12/2026)**: **Dia 1 = 01/01/2027**, contínua (`programDay`, `src/domain/programDay.ts`). Em Hoje é o
+  **maior destaque: número grande no centro da tela** (`.day-hero`), com patente e dias cumpridos aos lados; também no seletor de data e no Plano. É só numeração: treino, cardio, rotinas e registro hormonal seguem o dia da
   semana como antes (Dia 1 = sexta, Dia 2 = sábado…). **Dia 1 é um projeto novo**: ciclo de 12 semanas na semana 1
   (`TRAINING_MARKER_DAY_ONE`; término 25/03/2027), **volume completo e RIR 1–2 em todas as sessões, sem
   recuperação nem periodização** (`trainingWeek`, `isFixedVolume` em `plan.ts`), cargas mantidas como referência e
@@ -131,7 +131,7 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Registros duráveis (26/11/2026, permanente)**: tudo é salvo automaticamente fora do
   aparelho, cifrado, no ramo `dados` (`api/sync.ts`, `src/storage/sync.ts`, SYNC.md). Retenção
   ilimitada, sem expiração nem poda; envios só acrescentam/atualizam. Sem lembretes de backup manual.
-- **Contador de dias cumpridos**: elemento de maior destaque em Hoje. Exibe só o total de dias perfeitos, nunca a sequência (31/12/2026). Conta dias com todo o
+- **Contador de dias cumpridos**: em Hoje, ao lado do Dia N. Exibe só o total de dias perfeitos, nunca a sequência (31/12/2026). Conta dias com todo o
   programa do dia concluído desde 26/11/2026, sem limite e independente do plano atual; patente
   nova a cada 10 dias (`src/domain/rank.ts`, `perfectDays` em `weeklyReport.ts`). 101 patentes até o
   dia 1000: Exército (0–169), Marechal I–III (170–199), 8 ordens × graus I–X (200–999; ordem nova a
