@@ -6,6 +6,7 @@ import { activateMealPlan, activateNutrition } from '../domain/nutrition';
 import { activateDailySchedule } from '../domain/dailySchedule';
 import { z } from 'zod';
 import { appDataSchema } from '../domain/model';
+import { mergeRecords } from './mergeRecords';
 import { db, assertIntegrity, mutate } from './db';
 import { anchorTrainingCycle, reconcileOpenSessions, now, uid, today } from '../domain/training';
 import { migrateV9 } from '../domain/migrations';
@@ -39,10 +40,14 @@ export async function exportBackup(password:string) {
  if(!shared){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
  await mutate('Backup exportado','Arquivo criptografado gerado; confirme o armazenamento externo.',d=>{d.settings.lastBackup=now();});
 }
-export async function restoreBackup(value:z.infer<typeof payload>,expectedRevision:number) {
- const valid=payload.parse(value);activateNutrition(valid.data,today());activateHydration(valid.data,today());activateMobility(valid.data,today());activateMealPlan(valid.data,today());activateDailySchedule(valid.data);activateHormonalPlan(valid.data);anchorTrainingCycle(valid.data,today());reconcileOpenSessions(valid.data,today());migrateV9(valid.data,today());reconcileCardioPlan(valid.data,today());assertIntegrity(valid.data);
+const activate=(data:z.infer<typeof appDataSchema>)=>{activateNutrition(data,today());activateHydration(data,today());activateMobility(data,today());activateMealPlan(data,today());activateDailySchedule(data);activateHormonalPlan(data);anchorTrainingCycle(data,today());reconcileOpenSessions(data,today());migrateV9(data,today());reconcileCardioPlan(data,today());};
+const union=<T extends {id:string}>(a:T[],b:T[])=>[...new Map([...a,...b].map(x=>[x.id,x])).values()];
+// `combine`: em vez de substituir, junta aos registros deste aparelho (recuperação da nuvem).
+export async function restoreBackup(value:z.infer<typeof payload>,expectedRevision:number,combine=false) {
+ const valid=payload.parse(value);activate(valid.data);assertIntegrity(valid.data);
  await db.transaction('rw',db.state,db.audit,db.outbox,async()=>{
  const current=await db.state.get('main');if(!current||current.revision!==expectedRevision)throw Error('Os dados mudaram desde a revisão do backup. Revise novamente antes de restaurar.');
+ if(combine){valid.data=appDataSchema.parse(mergeRecords(valid.data,current.data));assertIntegrity(valid.data);valid.audit=union<(typeof valid.audit)[number]>(valid.audit,await db.audit.toArray() as typeof valid.audit);valid.outbox=union<(typeof valid.outbox)[number]>(valid.outbox,await db.outbox.toArray());}
  const revision=valid.outbox.reduce((n,o)=>Math.max(n,o.revision),valid.audit.reduce((n,a)=>Math.max(n,a.revision),current.revision))+1;await db.state.put({id:'main',revision,data:valid.data});await db.audit.clear();await db.outbox.clear();
  // Chaves repetidas no histórico importado são rejeitadas pela transação inteira.
  await db.audit.bulkAdd(valid.audit);await db.outbox.bulkAdd(valid.outbox);

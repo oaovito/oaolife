@@ -20,7 +20,7 @@ function client(env:Env,f:Fetch){
   if(!res.ok)throw new GitHubError(res.status);return res.json() as Promise<T>;
  };
 }
-type Tree={sha:string;tree:{path:string;type:string;sha:string;mode:string}[]};
+type Tree={sha:string;tree:{path:string;type:string;sha:string;mode:string;size?:number}[]};
 
 async function head(gh:ReturnType<typeof client>,branch:string){
  try{return (await gh<{object:{sha:string}}>(`/git/ref/heads/${branch}`)).object.sha;}
@@ -47,7 +47,7 @@ export async function handleSync(req:Request,env:Env,f:Fetch=fetch):Promise<Resp
    const url=new URL(req.url),wanted=url.searchParams.get('files');
    const commit=await gh<{tree:{sha:string}}>(`/git/commits/${await head(gh,branch)}`);
    const tree=await subtree(gh,commit.tree.sha,['sync',folder]);
-   const entries=(tree?.tree??[]).filter(t=>t.type==='blob'&&/^[0-9a-f]{64}\.bin$/.test(t.path)).map(t=>({name:t.path.slice(0,64),sha:t.sha}));
+   const entries=(tree?.tree??[]).filter(t=>t.type==='blob'&&/^[0-9a-f]{64}\.bin$/.test(t.path)).map(t=>({name:t.path.slice(0,64),sha:t.sha,size:t.size}));
    if(!wanted)return json(200,{files:entries});
    const names=wanted.split(',').filter(n=>HEX.test(n)).slice(0,40),out:Record<string,string>={};
    for(const name of names){const e=entries.find(x=>x.name===name);if(!e)continue;const blob=await gh<{content:string}>(`/git/blobs/${e.sha}`);out[name]=blob.content.replace(/\s/g,'');}

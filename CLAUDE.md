@@ -135,6 +135,8 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
 - **Registros duráveis (26/11/2026, permanente)**: tudo é salvo automaticamente fora do
   aparelho, cifrado, no ramo `dados` (`api/sync.ts`, `src/storage/sync.ts`, SYNC.md). Retenção
   ilimitada, sem expiração nem poda; envios só acrescentam/atualizam. Sem lembretes de backup manual.
+  **A chave não depende do aparelho (01/01/2027)**: fica em uma passkey nas Senhas do iCloud (Face ID). Instalação nova
+  abre na tela de recuperação (`KeyGate`) e recuperar **soma** registros, nunca substitui (`mergeRecords.ts`).
 - **Contador de dias cumpridos**: em Hoje, ao lado do Dia N. Exibe só o total de dias perfeitos, nunca a sequência (31/12/2026). Conta dias com todo o
   programa do dia concluído desde 26/11/2026, sem limite e independente do plano atual; patente
   nova a cada 10 dias (`src/domain/rank.ts`, `perfectDays` em `weeklyReport.ts`). 101 patentes até o
