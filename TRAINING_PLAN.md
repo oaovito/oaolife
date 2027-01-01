@@ -58,7 +58,7 @@ Ordem do proprietário (30/11/2026): a semana começa na terça e termina no dom
 
 ## Dia 1 em 01/01/2027
 
-Ordem do proprietário (31/12/2026). O Dia 1 abre um projeto novo: ciclo de 12 semanas (`training-anchor-2027-01-01`) de 01/01 a 25/03/2027, sem herdar a recuperação do ciclo de dezembro, que termina em 31/12. **Volume completo e RIR 1–2 em todas as sessões**, sem semanas de recuperação nem periodização; o ajuste de séries salvo não se aplica desde o Dia 1. A divisão segue o dia da semana (Dia 1 = sexta, B2). As cargas registradas continuam alimentando a sugestão.
+Ordem do proprietário (31/12/2026). O Dia 1 abre um projeto novo: ciclo de 12 semanas (`training-anchor-2027-01-01`) de 01/01 a 25/03/2027, sem herdar a recuperação do ciclo de dezembro, que termina em 31/12. **Volume completo e RIR 1–2 em todas as sessões**, sem semanas de recuperação nem periodização; o ajuste de séries salvo não se aplica desde o Dia 1. A divisão segue o dia da semana (Dia 1 = sexta). **Dia 1 sem musculação**: academia fechada (`TRAINING_EXCEPTIONS`); vale só para 01/01/2027, sem transferir a B2 para outro dia. As cargas registradas continuam alimentando a sugestão.
 
 ## Semana 1 em 06/12/2026
 
