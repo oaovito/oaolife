@@ -16,3 +16,18 @@ test('Dia 1 em 01/01/2027: a contagem entra à meia-noite e as atividades são a
  await page.goto('/plano?date=2027-04-15');await expect(picker).toContainText('Dia 105');await expect(page.locator('.calendar-today')).toContainText('QUI · DIA 105');await page.goto('/plano?date=2027-01-22');await expect(page.getByRole('heading',{name:'Volume completo, todos os dias'})).toBeVisible();await expect(page.getByText('As 12 semanas')).toHaveCount(0);await page.goto('/treino?date=2027-01-22');await expect(page.getByText(/RIR 1–2/).first()).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);await shot('plano');
 });
+
+test('Estudar 2 h desde o Dia 1: um toque conclui e Hoje cabe acima do menu',async({page},info)=>{
+ await page.clock.install({time:new Date('2027-01-01T12:00:00-03:00')});
+ // Sexta (4 itens em Cuidado Casa), sábado, domingo (pesagem e ManCare), segunda (hormonal) e terça.
+ for(const date of ['2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05']){
+  await page.goto(`/?date=${date}`);await expect(page.getByRole('button',{name:'Estudar 2 h',exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+  if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/${info.project.name}-estudo-${date}.png`});
+  if(info.project.name!=='desktop'){const last=await page.locator('.module-grid>*').last().boundingBox(),nav=await page.getByRole('navigation').boundingBox();expect.soft(last!.y+last!.height,date).toBeLessThanOrEqual(nav!.y);}
+ }
+ await page.goto('/?date=2027-01-01');await page.getByRole('button',{name:'Estudar 2 h',exact:true}).click();
+ await expect(page.getByRole('region',{name:/^Estudar/})).toHaveCount(0);await page.reload();
+ await page.getByText(/^Concluídos \(1\)/).click();await expect(page.getByRole('region',{name:/^Estudar: Concluído/})).toBeVisible();
+ await page.goto('/?date=2026-12-31');await expect(page.locator('.mission-count')).toBeVisible();await expect(page.getByRole('region',{name:/^Estudar/})).toHaveCount(0);
+});

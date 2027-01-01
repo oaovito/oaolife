@@ -572,6 +572,14 @@ html,body{overscroll-behavior-x:none}
 @media(min-width:360px){.module-grid>.module-routine.module-routine.module-routine:last-child:nth-child(odd):has(.routine-items>:nth-child(4)) .routine-items{flex-wrap:nowrap;gap:5px}}
 .module-grid>.module-routine:has(.routine-items>:nth-child(4)) .routine-item{flex:1 1 auto;min-width:0;padding:0 5px;gap:4px;letter-spacing:.04em}
 @media(max-width:760px){.home-page.command:has(.routine-items>:nth-child(4)){gap:6px}.module-grid:has(.routine-items>:nth-child(4)){gap:6px}.module-grid>.module-routine.module-routine:has(.routine-items>:nth-child(4)){padding-top:6px;padding-bottom:6px;gap:4px}}
+/* Estudar (01/01/2027): nas segundas (8 cartões) e nos domingos (pesagem e ManCare) há uma fileira a mais. O rodapé dos
+   cartões, que repete o número principal, sai, e os quatro itens de Cuidado Casa ficam em 2 × 2, para que Hoje caiba acima do menu no iPhone 16 (393×852). */
+@media(max-width:760px){
+ .module-grid:has(>.module-estudo):is(:has(>:nth-child(8)),:has(>.module-mancare)) .module-foot{display:none}
+ .module-grid:has(>.module-estudo):has(>:nth-child(8))>.module{padding-top:6px;padding-bottom:6px}
+ .module-grid:has(>.module-estudo)>.module-casa:nth-child(8) .routine-items:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .module-grid:has(>.module-estudo)>.module-casa.module-routine:nth-child(8) .routine-items:has(>:nth-child(4))>.routine-item{padding:0 2px;letter-spacing:0}
+}
 /* Cardio sem cronômetro (26/11/2026): check da meta do dia ou minutos informados. */
 .cardio-log{display:grid;gap:12px}
 .cardio-figure{display:flex;align-items:baseline;gap:8px}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Minus, X } from 'lucide-react';
+import { STUDY_GOAL_MINUTES, formatStudy, studyMinutes } from '../domain/study';
 import { compareWeek, MODULE_LABELS, reportWeeks, streak, weekReport, weekStart, type ModuleKey, type WeekReport } from '../domain/weeklyReport';
 import { cycleForDate, schedule } from '../domain/training';
 import { isFixedVolume, trainingWeek } from '../domain/plan';
@@ -91,7 +92,7 @@ export function Overview({data,date}:Pick<PageProps,'data'|'date'>){
  const n=day.nutrition?.version==='four-meals-1'?day.nutrition:null,totals=nutritionTotals(day);
  const weights=data.measurements.filter(m=>m.weight!==null).sort((a,b)=>a.date.localeCompare(b.date)),last=weights.at(-1)??null,first=weights[0]??null;
  const policy=isFixedVolume(date)?'integrais todos os dias, sem variação de volume ou RIR':{full:'integrais em todas as semanas','full-deload':'integrais, 55% nas semanas 4 e 8',periodized:'percentual semanal do ciclo'}[data.settings.setPolicy];
- const s=(k:ModuleKey)=>streak(data,k,date);
+ const s=(k:ModuleKey)=>streak(data,k,date),study=studyMinutes(date);
  return <>
   <Panel className="report-head"><span className="ops-tag">SITUAÇÃO ATUAL · {formatDate(date)}</span><div className="metric-grid">
    <Metric label="Semana em curso" value={fmt(current.overall)} unit="% cumprido" emphasis/>
@@ -103,6 +104,7 @@ export function Overview({data,date}:Pick<PageProps,'data'|'date'>){
   <Panel><h2>Cardio</h2><p>{CARDIO_DAY_NAMES}: {CARDIO_SESSION_MINUTES} min cada ({CARDIO_WEEKLY_MINUTES} min/semana).</p>{exception&&<p className="hint">Exceção desta semana ({formatDate(exception.from)} a {formatDate(exception.to)}): {exception.days}, {current.cardioPlanned} min na semana.</p>}<div className="metric-grid"><Metric label="Cumprido na semana" value={fmt(current.cardioMin)} unit={`/ ${current.cardioPlanned} min`}/><Metric label="Sessões" value={`${current.cardioSessions.done}/${current.cardioSessions.total}`}/><Metric label="Sequência" value={fmt(s('cardio'))} unit="sessões"/></div></Panel>
   <Panel><h2>Alongamento</h2><p>Hipercifose 4 × 60 s, todos os dias.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.mobility.done}/${current.adherence.mobility.scheduled}`}/><Metric label="Sequência" value={fmt(s('mobility'))} unit="dias"/></div></Panel>
   <Panel><h2>Despertar 06:00</h2><p>Horário fixo de acordar, todos os dias.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.despertar.done}/${current.adherence.despertar.scheduled}`}/><Metric label="Sequência" value={fmt(s('despertar'))} unit="dias"/></div></Panel>
+  {study!==null&&<Panel><h2>Estudar</h2><p>{formatStudy(study)} por dia, todos os dias. Objetivo: {formatStudy(STUDY_GOAL_MINUTES)} por dia.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.estudo.done}/${current.adherence.estudo.scheduled}`}/><Metric label="Sequência" value={fmt(s('estudo'))} unit="dias"/></div></Panel>}
   <Panel><h2>ManCare</h2><p>Barba aos domingos.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.mancare.done}/${current.adherence.mancare.scheduled}`}/><Metric label="Sequência" value={fmt(s('mancare'))} unit="dias"/></div></Panel>
   <Panel><h2>Cuidado Casa</h2><p>Louça e lixo, todos os dias. Aspirador às terças e quintas. Roupa 1 e Roupa 2 às segundas, quartas e sextas.</p><div className="metric-grid"><Metric label="Dias cumpridos" value={`${current.adherence.casa.done}/${current.adherence.casa.scheduled}`}/><Metric label="Sequência" value={fmt(s('casa'))} unit="dias"/></div></Panel>
   <Panel><h2>Peso</h2><p>Pesagem aos domingos. Registro hormonal às {HORMONAL_WEEKDAYS.length===2?'segundas e quintas':''}.</p><div className="metric-grid"><Metric label="Último peso" value={fmt(last?.weight??null,1)} unit={last?`kg · ${formatDate(last.date)}`:'kg'}/><Metric label="Desde o início" value={signed(last&&first?last.weight!-first.weight!:null,1)} unit="kg"/></div></Panel>

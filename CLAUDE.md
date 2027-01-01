@@ -116,6 +116,9 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   em `ROUTINE_BLOCKS` com a data `since`; dias anteriores não mudam.
 - **Ícone (31/12/2026)**: fundo laranja de alta visibilidade com três divisas pretas, para se destacar na tela do iPhone
   (`public/icon.svg` e PNGs). Não voltar a fundo escuro.
+- **Estudar (31/12/2026)**: bloco diário em Hoje desde o Dia 1 (01/01/2027), **2 h por dia** nos primeiros 10 dias; um toque
+  confirma a duração do dia. Sobe por faixas de 10 dias até 8 h, no ritmo que o proprietário decidir: cada faixa é uma linha em
+  `STUDY_PLAN` (`src/domain/study.ts`); **nunca** inventar as próximas. Sem faixa nova, vale a última. Conta no dia cumprido.
 - **Ajustes** não exibe tutorial de instalação no iPhone (removido a pedido).
 - **Hoje** mostra só os blocos do programa do dia (blocos "Não programado" ficam ocultos).
 - **Registro hormonal**: só segunda e quinta, com o plano informado pré-preenchido
