@@ -16,6 +16,8 @@ export const CARDIO_EXCEPTIONS:readonly CardioException[]=[
  // fica fora dela. O volume semanal (300 min) vai para terça, quarta, sexta e sábado: 75 min cada.
  {id:'cardio-2026-12-01',from:'2026-12-01',to:'2026-12-06',days:'terça, quarta, sexta e sábado, 75 min cada',
   minutes:{'2026-11-30':null,'2026-12-01':75,'2026-12-02':75,'2026-12-03':null,'2026-12-04':75,'2026-12-05':75,'2026-12-06':null}},
+ // Dia 1 sem cardio (proprietário, 01/01/2027): academia fechada; treino e cardio são feitos lá. Só essa data, sem compensação.
+ {id:'cardio-2027-01-01',from:'2027-01-01',to:'2027-01-01',days:'sem cardio, academia fechada',minutes:{'2027-01-01':null}},
 ];
 // from/to: período exibido; minutes: datas afetadas (podem incluir dias vizinhos que ficam sem cardio).
 export function cardioException(date:string):CardioException|null { return CARDIO_EXCEPTIONS.find(x=>Object.hasOwn(x.minutes,date))??null; }

@@ -75,7 +75,7 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   (`TRAINING_MARKER_DAY_ONE`; término 25/03/2027), **volume completo e RIR 1–2 em todas as sessões, sem
   recuperação nem periodização** (`trainingWeek`, `isFixedVolume` em `plan.ts`), cargas mantidas como referência e
   registro hormonal sem o histórico anterior na tela (`visibleHormonalLogs`; nada é apagado). Não confundir com o contador de dias cumpridos.
-  **Dia 1 sem musculação** (academia fechada, ordem de 31/12/2026): `TRAINING_EXCEPTIONS['2027-01-01']=null`; só essa data, sem compensação; cardio e demais blocos normais.
+  **Dia 1 sem musculação e sem cardio** (academia fechada; os dois são feitos lá): `TRAINING_EXCEPTIONS` e `CARDIO_EXCEPTIONS` em 01/01/2027; só essa data, sem compensação (cardio da semana: 240 min); demais blocos normais.
 - **Cardio (rígido)**: segunda, terça, quinta, sexta e domingo, **60 min** cada
   (5 × 60 = **300 min/semana**); quarta e sábado sem cardio. Cada sessão só
   conclui com a meta do próprio dia; minutos extras não compensam outro dia.
