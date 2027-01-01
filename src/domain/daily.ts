@@ -78,6 +78,12 @@ export function summaries(data:AppData,date:string,clock=Date.now()):Record<Bloc
  return blocks;
 }
 export function dayComplete(blocks:ReturnType<typeof summaries>) { return Object.values(blocks).every(b=>b.status==='Concluído'||b.status==='Não programado'); }
+// Progresso do dia (0 a 1): cada módulo programado vale o mesmo e contribui com a parte já feita. Só chega a 1 com o dia completo.
+export function dayProgress(blocks:ReturnType<typeof summaries>) {
+ if(dayComplete(blocks))return 1;
+ const scheduled=Object.values(blocks).filter(b=>b.status!=='Não programado');
+ return Math.min(.99,scheduled.reduce((n,b)=>n+(b.status==='Concluído'?1:b.total?Math.min(1,b.done/b.total):0),0)/scheduled.length);
+}
 export function workoutComplete(s:WorkoutSession) { return s.exercises.length>0&&s.exercises.every(e=>e.sets.every(v=>v.done)); }
 export function weeklyWeight(data:AppData,end:string) { const last=new Date(end+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-6);const start=last.toISOString().slice(0,10);const values=data.measurements.filter(m=>m.date>=start&&m.date<=end&&m.weight!==null);const dates=new Map(values.map(v=>[v.date,v.weight!]));return {average:dates.size?[...dates.values()].reduce((a,n)=>a+n,0)/dates.size:null,count:dates.size,complete:dates.size===7}; }
 export function recipeNutrition(data:AppData,recipeId:string) {

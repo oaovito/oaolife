@@ -153,10 +153,17 @@ test('Aspirador às terças e quintas: Cuidado Casa com três itens cabe acima d
  await page.reload();await expect(page.getByRole('region',{name:/^Cuidado Casa/}).getByRole('button',{name:'Aspirador',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
-test('despertar 06:00: próxima ação confirma com um toque, sem card extra; vale desde 27/11',async({page})=>{
+test('Hoje sem bloco de status: barra de progresso no topo, sem texto; despertar e próxima ação nos próprios blocos',async({page},info)=>{
  await page.clock.install({time:new Date('2026-11-30T06:05:00-03:00')});await page.goto('/');
- const next=page.locator('.next-action');await expect(next).toContainText('Despertar 06:00');await expect(page.locator('#module-despertar')).toHaveCount(0);
- await next.click();await expect(next).not.toContainText('Despertar');await expect(page.locator('.mission-count')).toContainText('1');
+ await expect(page.locator('.mission,.next-action')).toHaveCount(0);
+ const bar=page.getByRole('progressbar',{name:'Progresso do dia',exact:true}),wake=page.locator('#module-despertar'),next=page.locator('.module[data-next]');
+ await expect(bar).toHaveText('');await expect(bar).toHaveAttribute('aria-valuenow','0');
+ const box=await bar.boundingBox(),shell=await page.locator('.main-shell').boundingBox();expect(box!.y).toBe(0);expect(Math.abs(box!.width-shell!.width)).toBeLessThanOrEqual(1);
+ await expect(next).toHaveCount(1);await expect(next).toHaveAttribute('id','module-despertar');
+ if(info.project.name!=='desktop'){const last=await page.locator('.module').last().boundingBox(),nav=await page.getByRole('navigation').boundingBox();expect(last!.y+last!.height).toBeLessThanOrEqual(nav!.y);}
+ await wake.getByRole('button',{name:'Acordei às 6h',exact:true}).click();await expect(wake).toHaveCount(0);
+ await expect(next).toHaveCount(1);await expect(next).toContainText('Próxima');expect(Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
  await page.reload();await page.getByText(/^Concluídos \(1\)/).click();await expect(page.getByRole('region',{name:/^Despertar 06:00: Concluído/})).toBeVisible();
- await page.goto('/?date=2026-11-26');await expect(page.locator('.next-action')).not.toContainText('Despertar');
+ await page.getByRole('navigation').getByRole('button',{name:'Plano',exact:true}).click();await expect(bar).toHaveCount(0);
+ await page.goto('/?date=2026-11-26');await expect(page.locator('.module-grid')).toBeVisible();await expect(wake).toHaveCount(0);
 });
