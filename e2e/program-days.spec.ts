@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-test('Dia 1 em 01/01/2027: a contagem entra à meia-noite e as atividades são as da sexta, sem musculação no Dia 1 (academia fechada)',async({page},info)=>{
+test('Dia 1 em 01/01/2027: a contagem entra à meia-noite e as atividades são as da sexta, sem musculação nem cardio no Dia 1 (academia fechada)',async({page},info)=>{
  const shot=async(name:string)=>{if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/${info.project.name}-${name}.png`});};
  await page.clock.install({time:new Date('2026-12-31T23:59:00-03:00')});await page.goto('/');
  const header=page.locator('.ops-header'),picker=page.locator('.date-picker');
  await expect(header).toContainText('qui');await expect(header).not.toContainText('Dia ');await expect(page.locator('.ops-code')).toHaveText('A2');
  await page.clock.runFor(120000);
- await expect(header).toContainText('sex, 01');await expect(picker).toContainText('Dia 1');await expect(page.locator('.module').filter({hasText:'Treino'})).toHaveCount(0);await expect(page.locator('.module').filter({hasText:'Cardio'})).toHaveCount(1);
+ await expect(header).toContainText('sex, 01');await expect(picker).toContainText('Dia 1');await expect(page.locator('.module').filter({hasText:'Treino'})).toHaveCount(0);await expect(page.locator('.module').filter({hasText:'Cardio'})).toHaveCount(0);
  
  // Dia N: grande, centralizado na tela e inteiro acima do menu.
  const count=page.locator('.day-count strong');await expect(count).toHaveText('1');await expect(page.locator('.day-count')).toContainText('01 jan 2027');
