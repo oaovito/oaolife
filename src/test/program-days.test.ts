@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { programDay } from '../domain/programDay';
-import { cardioTarget } from '../domain/cardio';
+import { cardioTarget, reconcileCardioPlan, weeklyCardioTarget } from '../domain/cardio';
 import { routineItems } from '../domain/routines';
 import { programWeekdays } from '../domain/exceptionWeek';
 import { emptyData, makeDay, summaries } from '../domain/daily';
@@ -18,9 +18,9 @@ describe('contagem de dias desde 01/01/2027',()=>{
  });
  it('Dia 1 tem as atividades da sexta, Dia 2 as do sábado e assim por diante',()=>{
   const plan=(d:string)=>({treino:weeklyTemplate(d),cardio:cardioTarget(d),dia:programWeekdays(d),rotinas:(['despertar','mancare','casa'] as const).map(b=>routineItems(b,d).map(i=>i.id))});
-  // Exceção pontual: academia fechada no Dia 1, sem musculação. Nada é transferido para outro dia.
+  // Exceção pontual: academia fechada no Dia 1, sem musculação nem cardio. Nada é transferido para outro dia.
   expect(weeklyTemplate('2027-01-01')).toBeNull();expect(weeklyTemplate('2027-01-02')).toBe('C2');expect(weeklyTemplate('2027-01-08')).toBe('B2');
-  for(let i=0;i<28;i++)expect(plan(addDays('2027-01-01',i)),`Dia ${i+1}`).toEqual({...plan(addDays('2026-12-18',i%7)),...(i===0?{treino:null}:{})});
+  for(let i=0;i<28;i++)expect(plan(addDays('2027-01-01',i)),`Dia ${i+1}`).toEqual({...plan(addDays('2026-12-18',i%7)),...(i===0?{treino:null,cardio:null}:{})});
  });
  it('Dia 1 abre um ciclo novo na semana 1 com séries integrais; cargas ficam; idempotente',()=>{
   const d=emptyData();anchorTrainingCycle(d,'2026-12-30');
@@ -42,14 +42,20 @@ describe('contagem de dias desde 01/01/2027',()=>{
   d.sessions.pop();expect(suggestedLoad(d,ORIGINAL_PLAN.find(t=>t.id==='B2')!.exercises.find(e=>e.id===ex.id)!,'2027-01-08')).toBe(42);
   const saved=structuredClone(d);expect(anchorTrainingCycle(d,'2027-01-01')).toBe(false);expect(d).toEqual(saved);
  });
- it('Dia 1 sem musculação: o bloco não é programado, cardio e demais seguem, e o dia pode ser cumprido',()=>{
+ it('Dia 1 sem musculação nem cardio: blocos não programados, demais seguem, e o dia pode ser cumprido',()=>{
   const d=emptyData();anchorTrainingCycle(d,'2027-01-01');const b=summaries(d,'2027-01-01');
-  expect(b.workout.status).toBe('Não programado');for(const k of ['meals','water','cardio','mobility','despertar','casa'] as const)expect(b[k].status,k).not.toBe('Não programado');
+  expect(b.workout.status).toBe('Não programado');expect(b.cardio.status).toBe('Não programado');for(const k of ['meals','water','mobility','despertar','casa'] as const)expect(b[k].status,k).not.toBe('Não programado');
   const day=makeDay(d,'2027-01-01');d.days.push(day);expect(perfectDay(d,'2027-01-01')).toBe(false);
   for(const k of Object.keys(b) as (keyof typeof b)[])if(b[k].status!=='Não programado')day.declarations[k]={at:now(),note:''} as never;
-  day.cardio.status='complete';for(const e of day.mobility.protocol!.exercises)for(let i=0;i<e.sets;i++)day.mobility.sets[`${e.id}:${i}`]={done:true} as never;
+  for(const e of day.mobility.protocol!.exercises)for(let i=0;i<e.sets;i++)day.mobility.sets[`${e.id}:${i}`]={done:true} as never;
   expect(perfectDay(d,'2027-01-01')).toBe(true);
   expect(Object.keys(summaries(d,'2027-01-02'))).toContain('workout');expect(summaries(d,'2027-01-02').workout.status).toBe('Não iniciado');
+ });
+ it('Dia 1 já aberto com cardio de 60 min passa a ficar sem cardio, preservando o registrado; semana 240 min',()=>{
+  const d=emptyData(),day=makeDay(d,'2027-01-01'),next=makeDay(d,'2027-01-03');Object.assign(day.cardio,{planned:60,elapsed:600,status:'partial'});d.days.push(day,next);
+  expect(reconcileCardioPlan(d,'2027-01-01')).toBe(true);expect(day.cardio).toMatchObject({planned:null,elapsed:600});expect(next.cardio.planned).toBe(60);
+  expect(summaries(d,'2027-01-01').cardio.status).toBe('Não programado');expect(reconcileCardioPlan(d,'2027-01-01')).toBe(false);
+  expect(weeklyCardioTarget('2027-01-01')).toBe(240);expect(weeklyCardioTarget('2027-01-04')).toBe(300);expect(cardioTarget('2027-01-08')).toBe(60);
  });
  it('registro hormonal começa sem histórico no Dia 1, sem apagar os anteriores',()=>{
   const d=emptyData(),log=(date:string)=>({id:date,date,week:4,entryId:'x',substance:'x',doseMg:1,notes:'',at:date+'T12:00:00.000Z'});
