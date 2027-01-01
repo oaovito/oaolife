@@ -13,7 +13,9 @@ export const CALENDAR_REFERENCE = { date:'2026-10-17', template:'C2' as const, i
 // domingo 06/12 (A1 terça … C2 domingo); segunda 30/11 fica fora dela, sem musculação. 07/12 volta o calendário fixo.
 // Reagendamentos do ciclo (overrides) continuam prevalecendo.
 export const TRAINING_EXCEPTIONS:Readonly<Record<string,SessionName|null>>={
- '2026-11-30':null,'2026-12-01':'A1','2026-12-02':'B1','2026-12-03':'C1','2026-12-04':'A2','2026-12-05':'B2','2026-12-06':'C2'
+ '2026-11-30':null,'2026-12-01':'A1','2026-12-02':'B1','2026-12-03':'C1','2026-12-04':'A2','2026-12-05':'B2','2026-12-06':'C2',
+ // Dia 1 sem musculação: academia fechada (proprietário, 31/12/2026). Vale só para a data, sem compensação.
+ '2027-01-01':null
 };
 export function weeklyTemplate(date:string):SessionName|null {
  if(Object.hasOwn(TRAINING_EXCEPTIONS,date))return TRAINING_EXCEPTIONS[date];
@@ -127,7 +129,7 @@ const TRAINING_MARKER='training-anchor-2026-11-23';
 export const TRAINING_ANCHOR_DEC='2026-12-06';
 const TRAINING_MARKER_DEC='training-anchor-2026-12-06';
 // Dia 1 = projeto novo (proprietário, 31/12/2026): ciclo de 12 semanas na semana 1, sem herdar a recuperação do
-// ciclo de dezembro. A divisão continua pelo dia da semana (Dia 1 = sexta, B2). Cargas registradas permanecem e
+// ciclo de dezembro. A divisão continua pelo dia da semana (Dia 1 = sexta; sem musculação, TRAINING_EXCEPTIONS). Cargas registradas permanecem e
 // seguem alimentando a sugestão. Aplicado a partir da véspera; sem semanas de recuperação (volume e RIR fixos, plan.ts); término 25/03/2027.
 const DAY_ONE_EVE=addDays(DAY_ONE,-1);
 const TRAINING_MARKER_DAY_ONE=`training-anchor-${DAY_ONE}`;

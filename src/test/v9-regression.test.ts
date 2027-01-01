@@ -23,7 +23,8 @@ describe('séries exibidas = séries do plano vigente (bug das 2 séries)',()=>{
  it('em todas as 12 semanas, cada exercício recebe exatamente as séries prescritas',()=>{
   const data=cycleData('full');
   for(let week=1;week<=12;week++)for(let d=0;d<6;d++){
-   const date=sessionDate(week,d),session=makeWorkout(data,date)!;
+   const date=sessionDate(week,d);if(date==='2027-01-01'){expect(makeWorkout(data,date)).toBeNull();continue;} // academia fechada
+   const session=makeWorkout(data,date)!;
    const template=ORIGINAL_PLAN.find(t=>t.id===session.template)!;
    expect(session.week).toBe(week);
    expect(session.exercises.map(e=>e.sets.length)).toEqual(template.exercises.map(e=>e.sets));
