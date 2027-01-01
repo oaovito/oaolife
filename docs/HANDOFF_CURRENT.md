@@ -11,7 +11,6 @@
   (`PROGRAM_WEEKDAY_EXCEPTIONS` em `src/domain/exceptionWeek.ts`; Barba seg 07/12).
 - Contagem de dias (ordem de 31/12): Dia 1 = 01/01/2027, atividades seguem o dia da semana; ciclo novo na semana 1, volume completo e RIR 1–2 sempre, cargas mantidas, hormonal sem histórico anterior na tela. Dias cumpridos mostra só o total.
   Em Hoje o número do dia fica grande no centro da tela a partir do Dia 1 (`.day-hero`, `RankBadge.tsx`; #31).
-  Dia 1 sem musculação (academia fechada): só 01/01/2027, em `TRAINING_EXCEPTIONS`; cardio e demais blocos normais.
 - Semana 1 em 06/12/2026 (ordem de 05/12): novo ciclo de 12 semanas a partir do domingo 06/12 (`TRAINING_ANCHOR_DEC`);
   recuperação 27/12–02/01 e 24–30/01; término 27/02/2027. Contador de dias cumpridos e patentes não mudam (desde 26/11).
 - Peito (30/11/2026): Supino haltere inclinado 4 séries abre A1 e A2 no lugar do articulado (peito 22/semana).
