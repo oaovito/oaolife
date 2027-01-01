@@ -29,5 +29,5 @@ test('Estudar 2 h desde o Dia 1: um toque conclui e Hoje cabe acima do menu',asy
  await page.goto('/?date=2027-01-01');await page.getByRole('button',{name:'Estudar 2 h',exact:true}).click();
  await expect(page.getByRole('region',{name:/^Estudar/})).toHaveCount(0);await page.reload();
  await page.getByText(/^Concluídos \(1\)/).click();await expect(page.getByRole('region',{name:/^Estudar: Concluído/})).toBeVisible();
- await page.goto('/?date=2026-12-31');await expect(page.locator('.mission-count')).toBeVisible();await expect(page.getByRole('region',{name:/^Estudar/})).toHaveCount(0);
+ await page.goto('/?date=2026-12-31');await expect(page.locator('.module-grid')).toBeVisible();await expect(page.getByRole('region',{name:/^Estudar/})).toHaveCount(0);
 });

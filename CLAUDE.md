@@ -93,8 +93,11 @@ CSS: `styles.css` (legado) → `design-system.css` (tokens) → `command.css`
   **Sem cronômetro (26/11/2026)**: registro por check da meta do dia (`toggleCardioTarget`; na esteira o
   check confirma 5,0 km/h) ou por minutos informados (`recordCardioMinutes`, substitui o total do dia).
   Cronômetros antigos em andamento são encerrados preservando o tempo (`stopCardioTimer`).
-- **Despertar 06:00 (desde 27/11/2026)**: item diário do bloco `despertar` (`routines.ts`); em Hoje é a
-  próxima ação enquanto pendente (um toque confirma), sem card extra. Conta no dia cumprido.
+- **Despertar 06:00 (desde 27/11/2026)**: item diário do bloco `despertar` (`routines.ts`); em Hoje tem bloco
+  próprio acima da grade enquanto pendente (um toque confirma). Conta no dia cumprido.
+- **Progresso do dia (01/01/2027)**: só uma barra, **sem texto**, no topo da tela de Hoje (`dayProgress`, `daily.ts`; cada módulo
+  programado vale o mesmo, com a parte já feita). O bloco de status ("1/7" + botão da próxima ação) foi removido a pedido: **não recriar**.
+  A próxima ação é marcada no próprio módulo ("Próxima").
 - **Hidratação**: meta configurável (padrão 4.000 ml; garrafa 500 ml = 8).
 - **Rotina do dia (desde 06/12/2026; ordem de 05/12)**: acorda 06:00, dorme 21:00. Alimentação e hidratação com
   horários fixos (`src/domain/dailySchedule.ts`, tela `/rotina`): 4 refeições (06:30 líquida, 11:30 sólida,

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlarmClock, AlertTriangle, BarChart3, BookOpen, ChevronRight, ClipboardList, Check, Dumbbell, Droplets, Footprints, House, Scale, Scissors, Utensils, Wind } from 'lucide-react';
-import { summaries, dayComplete, makeDay } from '../domain/daily';
+import { summaries, makeDay } from '../domain/daily';
 import { cycleForDate, schedule, makeWorkout } from '../domain/training';
 import { ORIGINAL_PLAN, trainingWeek } from '../domain/plan';
 import { nutritionTotals } from '../domain/nutrition';
@@ -54,7 +54,8 @@ export function Home({data,date,go,run}:PageProps){
  const totals=nutritionTotals(day),goals=day.nutrition?.version==='four-meals-1'?day.nutrition:data.settings;
  const consumed=waterConsumed(day),target=waterGoal(day),week=weeklyCardio(data,date);
  const scheduled=MODULES.filter(m=>blocks[m.key].status!=='Não programado'),done=scheduled.filter(m=>blocks[m.key].status==='Concluído');
- const complete=dayComplete(blocks),next=scheduled.find(m=>blocks[m.key].status!=='Concluído');
+ // A próxima ação não tem bloco próprio: o módulo correspondente recebe a marca "Próxima".
+ const next=scheduled.find(m=>blocks[m.key].status!=='Concluído');
 
  const figure=(key:BlockKey):Figure=>{
   const b=blocks[key];
@@ -80,14 +81,17 @@ export function Home({data,date,go,run}:PageProps){
  const perfect=useMemo(()=>perfectDays(data,date),[data,date]),rank=useMemo(()=>rankFor(perfect.total),[perfect.total]);
  const {promotion,close:closePromotion}=usePromotion(rank,date===today());
 
- // Estudar, ManCare e Cuidado Casa: cada item é marcado direto em Hoje, com um toque.
+ const nextTag=<span className="module-next" aria-hidden="true">Próxima</span>;
+ // Despertar, Estudar, ManCare e Cuidado Casa: cada item é marcado direto em Hoje, com um toque.
  const routineCard=(m:Module&{key:RoutineBlock})=>{const b=blocks[m.key],Icon=m.icon,s=state(b),items=routineItems(m.key,date);
-  return <section key={m.key} id={`module-${m.key}`} className={`module module-routine module-${m.key}`} data-state={s} aria-label={`${m.title}: ${b.status}. ${b.done}/${b.total}`}>
+  return <section key={m.key} id={`module-${m.key}`} className={`module module-routine module-${m.key}`} data-state={s} data-next={next?.key===m.key||undefined} aria-label={`${m.title}: ${b.status}. ${b.done}/${b.total}${next?.key===m.key?'. Próxima ação':''}`}>
+   {next?.key===m.key&&nextTag}
    <span className="module-head"><Icon size={16} aria-hidden="true"/><span className="module-code">{m.code}</span><span className="module-title">{m.title}</span><span className="module-status">{s==='done'&&<Check size={12} aria-hidden="true"/>}{b.done}/{b.total}</span></span>
-   <span className="routine-items">{items.map(i=>{const on=routineDone(day,i);return <button key={i.id} type="button" className="routine-item" aria-pressed={on} onClick={()=>void run(()=>editDay(date,`${ROUTINE_BLOCKS[m.key].title}: ${i.name}`,d=>{toggleRoutine(d,m.key,i.id,new Date().toISOString());}))}>{on?<Check size={14} aria-hidden="true"/>:<span className="routine-box" aria-hidden="true"/>}{i.name}</button>;})}</span>
+   <span className="routine-items">{items.map(i=>{const on=routineDone(day,i);return <button key={i.id} type="button" className="routine-item" aria-pressed={on} onClick={()=>void run(()=>editDay(date,`${ROUTINE_BLOCKS[m.key].title}: ${i.name}`,d=>{toggleRoutine(d,m.key,i.id,new Date().toISOString());}))}>{on?<Check size={14} aria-hidden="true"/>:<span className="routine-box" aria-hidden="true"/>}{m.key==='despertar'?'Acordei às 6h':i.name}</button>;})}</span>
   </section>;};
  const card=(m:Module)=>{if(isRoutine(m.key))return routineCard(m as Module&{key:RoutineBlock});const b=blocks[m.key],f=figure(m.key),Icon=m.icon,s=state(b);
-  return <button key={m.key} className={`module module-${m.key}`} data-state={s} onClick={()=>go(m.key as Page)} aria-label={`${m.title}: ${b.status}. ${f.value} ${f.unit}. ${f.remaining}`}>
+  return <button key={m.key} className={`module module-${m.key}`} data-state={s} data-next={next?.key===m.key||undefined} onClick={()=>go(m.key as Page)} aria-label={`${m.title}: ${b.status}. ${f.value} ${f.unit}. ${f.remaining}${next?.key===m.key?'. Próxima ação':''}`}>
+   {next?.key===m.key&&nextTag}
    <span className="module-head"><Icon size={16} aria-hidden="true"/><span className="module-code">{m.code}</span><span className="module-title">{m.title}</span><span className="module-status">{s==='done'&&<Check size={12} aria-hidden="true"/>}{b.status}</span></span>
    <span className="module-figure"><strong>{f.value}</strong>{f.unit&&<span>{f.unit}</span>}</span>
    <span className="module-detail">{f.detail}</span>
@@ -102,15 +106,12 @@ export function Home({data,date,go,run}:PageProps){
   <header className="ops-header"><span className="ops-tag">{new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00')).replace(/\./g,'')}{plan.template&&plan.week?` · Semana ${plan.week}${dayNumber===null?` · ${trainingWeek(plan.week,date).goal}`:''} · RIR ${trainingWeek(plan.week,date).rir.join('–')}`:plan.template?' · Configure a semana no Plano':''}</span><h1>{plan.template?<><span className="ops-code">{plan.template}</span> {template?.title}</>:'Descanso da musculação'}</h1></header>
   {dayNumber===null&&counter}
   {promotion&&<Promotion rank={promotion} day={promotion.startDay} onClose={closePromotion}/>}
-  <section className="mission" aria-label="Situação do dia">
-   <div className="mission-status"><span className="ops-tag">{complete?'MISSÃO CUMPRIDA':'STATUS DA MISSÃO'}</span><strong className="mission-count">{done.length}<span>/{scheduled.length}</span></strong><span className="mission-label">módulos concluídos</span></div>
-   <div className="mission-track" aria-hidden="true">{scheduled.map(m=><i key={m.key} data-state={state(blocks[m.key])} title={m.title}/>)}</div>
-   {next?.key==='despertar'?<button className="primary next-action" aria-pressed={false} onClick={()=>void run(()=>editDay(date,'Despertar 06:00',d=>{toggleRoutine(d,'despertar','despertar',new Date().toISOString());}))}><span><small>PRÓXIMA AÇÃO · UM TOQUE CONFIRMA</small>Despertar 06:00 · acordei às 6h</span><Check size={20} aria-hidden="true"/></button>:next?<button className="primary next-action" onClick={()=>isRoutine(next.key)?document.getElementById(`module-${next.key}`)?.querySelector<HTMLButtonElement>('.routine-item[aria-pressed=false]')?.focus():go(next.key==='meals'||next.key==='water'?'routine':next.key as Page)}><span><small>PRÓXIMA AÇÃO</small>{next.title} · {isRoutine(next.key)?routineItems(next.key,date).filter(i=>!routineDone(day,i)).map(i=>i.name).join(', '):figure(next.key).remaining}</span><ChevronRight size={20} aria-hidden="true"/></button>:<p className="mission-done"><Check size={18} aria-hidden="true"/>Missão do dia cumprida. Nada pendente.</p>}
-  </section>
   {dayNumber!==null&&counter}
   {isSunday(date)&&<WeighIn data={data} date={date} run={run}/>}
   {reportReleased(data,weekStart(date),date)&&isSunday(date)&&<button className="secondary report-ready" onClick={()=>openReports(go)}><BarChart3 size={18} aria-hidden="true"/>Relatório da semana disponível<ChevronRight size={18} aria-hidden="true"/></button>}
   {alerts.length>0&&<ul className="alerts" aria-label="Alertas">{alerts.map(a=><li key={a}><AlertTriangle size={15} aria-hidden="true"/><span>{a}</span></li>)}</ul>}
+  {/* Despertar pendente: faixa própria acima da grade; concluído, recolhe com os demais. */}
+  {scheduled.filter(m=>m.key==='despertar'&&blocks[m.key].status!=='Concluído').map(card)}
   <div className="module-grid" id="daily-routine">{MODULES.filter(m=>blocks[m.key].status!=='Não programado'&&(open||blocks[m.key].status!=='Concluído')&&(m.key!=='despertar'||blocks[m.key].status==='Concluído')).map(card)}</div>
   {done.length>0&&<button className="secondary completed-toggle" aria-expanded={open} aria-controls="daily-routine" onClick={()=>setShowDone(open?null:date)}><Check size={16} aria-hidden="true"/>{open?'Ocultar módulos concluídos':`Concluídos (${done.length}) · ver e corrigir`}</button>}
  </div>;

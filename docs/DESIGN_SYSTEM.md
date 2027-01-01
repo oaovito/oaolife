@@ -55,8 +55,8 @@ por IDs idempotentes em água/frutas).
 
 ## Hoje (centro de comando)
 1. Cabeçalho: data · semana · RIR; sessão do dia (código + título).
-2. Status da missão: módulos concluídos/programados, trilha segmentada (verde = concluído,
-   âmbar listrado = em andamento) e botão **Próxima ação**.
+2. Progresso do dia: barra fina na borda superior da tela, **sem texto** (`dayProgress`). Não há bloco de
+   status: o módulo da próxima ação recebe a marca "Próxima"; o Despertar pendente tem bloco próprio.
 3. Alertas reais (cronômetro ativo, backup ausente/antigo).
 4. Grade de módulos: número principal, meta, detalhe, barra segmentada e "quanto falta".
 5. Concluídos recolhidos com "ver e corrigir".

@@ -59,8 +59,8 @@ h3{font-size:1.15rem;font-weight:600}
 .page-title .eyebrow{color:var(--tan);font-size:.72rem}
 .page-title>p:not(.eyebrow){font-size:.9rem;color:var(--muted);max-width:62ch}
 p{color:var(--muted)}
-strong,.metric-value strong,.timer,.module-figure strong,.mission-count,.exercise-meta strong,.load-summary strong{font-variant-numeric:tabular-nums}
-.metric-value strong,.timer,.module-figure strong,.mission-count,.exercise-meta.prominent strong,.load-summary strong,.meal-energy strong,.meal-count strong{font-family:var(--font-display);letter-spacing:0;font-weight:700}
+strong,.metric-value strong,.timer,.module-figure strong,.exercise-meta strong,.load-summary strong{font-variant-numeric:tabular-nums}
+.metric-value strong,.timer,.module-figure strong,.exercise-meta.prominent strong,.load-summary strong,.meal-energy strong,.meal-count strong{font-family:var(--font-display);letter-spacing:0;font-weight:700}
 
 /* ---------- Estrutura: barra lateral, topo e navegação inferior ---------- */
 .sidebar{background:#0f110dee;border-color:var(--line);backdrop-filter:blur(6px)}
@@ -87,7 +87,7 @@ strong,.metric-value strong,.timer,.module-figure strong,.mission-count,.exercis
 
 /* ---------- Painéis = módulos táticos com cantoneiras ---------- */
 .panel{position:relative;background:linear-gradient(180deg,#ffffff05,transparent 40%),var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow)}
-.panel::before,.module::before,.mission::before{content:'';position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
+.panel::before,.module::before{content:'';position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
  background:linear-gradient(var(--line-strong),var(--line-strong)) top left/12px 1px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) top left/1px 12px no-repeat,
  linear-gradient(var(--line-strong),var(--line-strong)) top right/12px 1px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) top right/1px 12px no-repeat,
  linear-gradient(var(--line-strong),var(--line-strong)) bottom left/12px 1px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) bottom left/1px 12px no-repeat,
@@ -158,20 +158,7 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
 .idle-note .text-button{min-height:36px;padding:0}
 .ops-header p{margin:0;font-size:.85rem;color:var(--muted)}
 .ops-header p strong{color:var(--signal);font-family:var(--font-display);font-size:1rem;letter-spacing:.04em}
-.mission{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'status track' 'action action';gap:12px 16px;align-items:center;padding:14px;border:1px solid var(--line-strong);background:linear-gradient(135deg,#3a442633,transparent 60%),var(--surface);border-radius:var(--radius-md)}
-.mission-status{grid-area:status;display:flex;flex-direction:column}
-.mission-count{font-size:2.6rem;line-height:.95;color:var(--text)}
-.mission-count span{font-size:1.4rem;color:var(--muted)}
-.mission-label{font-family:var(--font-mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.mission-track{grid-area:track;display:flex;gap:4px;align-self:end;margin-bottom:6px}
-.mission-track i{flex:1;height:10px;background:var(--graphite-3);border:1px solid var(--line)}
-.mission-track i[data-state=done]{background:var(--signal);border-color:var(--signal)}
-.mission-track i[data-state=active]{background:repeating-linear-gradient(135deg,var(--amber) 0 4px,transparent 4px 7px);border-color:var(--amber)}
-.mission-track i[data-state=review]{border-color:var(--amber)}
-.next-action{grid-area:action;width:100%;justify-content:space-between!important;text-align:left;min-height:56px;padding:8px 14px!important}
-.next-action>span{display:flex;flex-direction:column;line-height:1.25;font-size:.85rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.next-action small{font-size:.62rem;color:inherit;opacity:.75;letter-spacing:.12em}
-.mission-done{grid-area:action;display:flex;gap:8px;align-items:center;color:var(--signal);margin:0;font-weight:600}
+.mission-done{display:flex;gap:8px;align-items:center;color:var(--signal);margin:0;font-weight:600}
 .alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .alerts li{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;line-height:1.35;color:var(--text);background:var(--amber-bg);border:1px solid #e3a93c40;border-left:3px solid var(--amber);padding:7px 10px;border-radius:var(--radius-sm)}
 .alerts svg{color:var(--amber);flex-shrink:0;margin-top:1px}
@@ -201,8 +188,6 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
 .completed-toggle{width:100%}
 @media(min-width:761px){
  .command{gap:16px}
- .mission{grid-template-columns:auto minmax(0,1fr) minmax(260px,340px);grid-template-areas:'status track action';padding:20px 22px}
- .mission-count{font-size:3.4rem}
  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
  .module{padding:18px 18px 14px;gap:10px;min-height:178px}
  .module-figure strong{font-size:3rem}
@@ -223,9 +208,6 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
  .module{gap:5px;padding:10px 10px 8px}
  .module-figure strong{font-size:1.95rem}
  .module-detail{-webkit-line-clamp:1;min-height:0;font-size:.72rem}
- .next-action{min-height:52px}
- .mission{padding:12px;gap:10px 14px}
- .mission-count{font-size:2.3rem}
 }
 
 /* ==========================================================================
@@ -305,12 +287,6 @@ html,body{overscroll-behavior-x:none}
  .home-page.command{gap:8px}
  .ops-header .ops-tag{font-size:.6rem;letter-spacing:.06em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .ops-header h1{font-size:1.3rem;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .mission{padding:10px 12px;gap:8px 12px}
- .mission-count{font-size:2rem}
- .mission-count span{font-size:1.1rem}
- .mission-label{font-size:.56rem}
- .mission-track{margin-bottom:4px}
- .next-action{min-height:48px}
  .alerts li{padding:4px 8px;font-size:.7rem}
  .module{gap:4px;padding:8px 9px 6px}
  .module-head{gap:5px}
@@ -411,14 +387,6 @@ html,body{overscroll-behavior-x:none}
  .rank-main .ops-tag{font-size:.58rem}.rank-sub{font-size:.58rem}
  .rank-next{display:none}
  .rank-progress i{height:6px}
- .mission{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'status track action';padding:8px 10px;gap:8px 10px}
- .mission-status .ops-tag,.mission-label{display:none}
- .mission-count{font-size:1.7rem}
- .mission-track{align-self:center;margin:0}
- .next-action{min-height:44px;padding:4px 10px!important;max-width:58vw}
- .next-action small{display:none}
- .next-action span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;letter-spacing:.03em}
- .next-action{max-width:62vw}
 }
 /* Peso visual de comando: faixa superior nos painéis e títulos mais pesados. */
 .panel{border-top:3px solid var(--olive)}
@@ -612,3 +580,12 @@ html,body{overscroll-behavior-x:none}
 .schedule-edit-row .field{margin:0}
 .section-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:400px){.schedule-check>span:last-child{display:none}.schedule-check{padding:0}.schedule-check{justify-content:center}}
+/* Progresso do dia (01/01/2027): só a barra, sem texto, na borda superior da tela de Hoje (abaixo da área segura). */
+.topbar{position:relative}
+.topbar>.progress{position:absolute;left:0;right:0;top:var(--safe-area-top,0px);width:auto;height:5px;margin:0;border:0;border-radius:0;background-image:none}
+/* Próxima ação: marca no próprio módulo, sobre a borda, sem ocupar altura. */
+.module[data-next]{border-color:var(--signal);box-shadow:inset 3px 0 0 var(--signal),var(--shadow)}
+.module-next{position:absolute;top:-6px;right:8px;z-index:1;padding:1px 5px;border-radius:2px;background:var(--signal);color:var(--signal-ink);font-family:var(--font-mono);font-size:.56rem;font-weight:700;line-height:1.2;letter-spacing:.08em;text-transform:uppercase}
+.command>.module-despertar{flex-direction:row;align-items:center;gap:10px}
+.command>.module-despertar .module-head{flex:1}
+@media(max-width:760px){.command>.module-despertar.module-despertar{padding-top:5px;padding-bottom:5px}}
