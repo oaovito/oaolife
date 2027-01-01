@@ -46,7 +46,7 @@ describe('contagem de dias desde 01/01/2027',()=>{
   const d=emptyData();anchorTrainingCycle(d,'2027-01-01');const b=summaries(d,'2027-01-01');
   expect(b.workout.status).toBe('Não programado');for(const k of ['meals','water','cardio','mobility','despertar','casa'] as const)expect(b[k].status,k).not.toBe('Não programado');
   const day=makeDay(d,'2027-01-01');d.days.push(day);expect(perfectDay(d,'2027-01-01')).toBe(false);
-  for(const k of ['meals','water','cardio','mobility','despertar','casa'] as const)day.declarations[k]={at:now(),note:''} as never;
+  for(const k of Object.keys(b) as (keyof typeof b)[])if(b[k].status!=='Não programado')day.declarations[k]={at:now(),note:''} as never;
   day.cardio.status='complete';for(const e of day.mobility.protocol!.exercises)for(let i=0;i<e.sets;i++)day.mobility.sets[`${e.id}:${i}`]={done:true} as never;
   expect(perfectDay(d,'2027-01-01')).toBe(true);
   expect(Object.keys(summaries(d,'2027-01-02'))).toContain('workout');expect(summaries(d,'2027-01-02').workout.status).toBe('Não iniciado');
