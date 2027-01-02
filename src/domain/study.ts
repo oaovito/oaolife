@@ -1,6 +1,6 @@
 import { programDay } from './programDay';
 
-// Estudar (31/12/2026, proprietário): todos os dias desde o Dia 1 (01/01/2027), com a duração definida por
+// Estudar (31/12/2026, proprietário): de segunda a sábado desde o Dia 1 (01/01/2027), com a duração definida por
 // faixas de 10 dias da contagem "Dia N". Objetivo final: 8 h por dia.
 // Só entram faixas decididas pelo proprietário. Para subir a carga, acrescente uma linha com o primeiro dia
 // da faixa (11, 21, 31…) e os minutos; os dias anteriores não mudam. Enquanto não houver faixa nova, vale a última.

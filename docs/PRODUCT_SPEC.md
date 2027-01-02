@@ -32,7 +32,7 @@ Não apresentar redução localizada de gordura como mecanismo possível.
 - Plano `original-1` em `src/domain/plan.ts` (exercícios, séries, faixas, cargas, FST-7
   em crucifixo A1 e lateral média A2).
 - **Dia 1 = 01/01/2027**: projeto novo, ciclo de 12 semanas até 25/03/2027, volume completo e RIR 1–2 todos os dias (TRAINING_PLAN.md).
-- **Estudar**: todos os dias desde o Dia 1, 2 h por dia nos primeiros 10 dias, com aumento por faixas de 10 dias até 8 h (ritmo a decidir pelo proprietário; `STUDY_PLAN`).
+- **Estudar**: de segunda a sábado desde o Dia 1, 2 h por dia nos primeiros 10 dias, com aumento por faixas de 10 dias até 8 h (ritmo a decidir pelo proprietário; `STUDY_PLAN`).
 - Até 31/12/2026: ciclo de 12 semanas iniciado em **06/12/2026** (semana 1; ordem do proprietário de 05/12/2026). Semanas de 7 dias a partir do
   domingo 06/12; recuperação nas semanas 4 (27/12–02/01) e 8 (24–30/01); término 27/02/2027. O ciclo de 23/11 encerrou em 05/12.
   Periodização define RIR.

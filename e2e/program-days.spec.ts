@@ -17,11 +17,11 @@ test('Dia 1 em 01/01/2027: a contagem entra à meia-noite e as atividades são a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);await shot('plano');
 });
 
-test('Estudar 2 h desde o Dia 1: um toque conclui e Hoje cabe acima do menu',async({page},info)=>{
+test('Estudar 2 h de segunda a sábado desde o Dia 1: um toque conclui e Hoje cabe acima do menu',async({page},info)=>{
  await page.clock.install({time:new Date('2027-01-01T12:00:00-03:00')});
- // Sexta (4 itens em Cuidado Casa), sábado, domingo (pesagem e ManCare), segunda (hormonal) e terça.
+ // Sexta (4 itens em Cuidado Casa), sábado, domingo (sem estudo; pesagem e ManCare), segunda (hormonal) e terça.
  for(const date of ['2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05']){
-  await page.goto(`/?date=${date}`);await expect(page.getByRole('button',{name:'Estudar 2 h',exact:true})).toBeVisible();
+  await page.goto(`/?date=${date}`);await expect(page.locator('.module-grid')).toBeVisible();await expect(page.getByRole('button',{name:'Estudar 2 h',exact:true})).toHaveCount(date==='2027-01-03'?0:1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
   if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/${info.project.name}-estudo-${date}.png`});
   if(info.project.name!=='desktop'){const last=await page.locator('.module-grid>*').last().boundingBox(),nav=await page.getByRole('navigation').boundingBox();expect.soft(last!.y+last!.height,date).toBeLessThanOrEqual(nav!.y);}
