@@ -20,8 +20,8 @@ export const LEGACY_LAUNDRY_STEPS=['lavar','estender','recolher','dobrar','guard
 const laundry=(n:number):RoutineItem=>({id:`roupa${n}`,name:`Roupa ${n}`,weekdays:[1,3,5],since:'2026-11-26',legacy:LEGACY_LAUNDRY_STEPS.map(k=>`roupa.${n}.${k}`)});
 export const ROUTINE_BLOCKS:Record<RoutineBlock,{title:string;items:RoutineItem[]}>={
  despertar:{title:'Despertar',items:[{id:'despertar',name:`Despertar ${WAKE_TIME}`,weekdays:EVERY_DAY,since:'2026-11-27'}]},
- // Estudar: um toque confirma a duração do dia (`STUDY_PLAN`, study.ts), que aparece no nome do item.
- estudo:{title:'Estudar',items:[{id:'estudo',name:'Estudar',weekdays:EVERY_DAY,since:DAY_ONE}]},
+ // Estudar: segunda a sábado (proprietário, 01/01/2027); domingo não. Um toque confirma a duração do dia (`STUDY_PLAN`, study.ts), que aparece no nome do item.
+ estudo:{title:'Estudar',items:[{id:'estudo',name:'Estudar',weekdays:[1,2,3,4,5,6],since:DAY_ONE}]},
  mancare:{title:'ManCare',items:[{id:'barba',name:'Barba',weekdays:[0],since:ROUTINES_SINCE}]},
  casa:{title:'Cuidado Casa',items:[
   {id:'louca',name:'Louça',weekdays:EVERY_DAY,since:ROUTINES_SINCE},

@@ -6,12 +6,13 @@ import { STUDY_PLAN, formatStudy, studyMinutes } from '../domain/study';
 import { addDays } from '../domain/training';
 import { weekReport } from '../domain/weeklyReport';
 
-// Estudar (31/12/2026, proprietário): 2 h por dia do Dia 1 ao Dia 10; próximas faixas a decidir.
+// Estudar (31/12/2026, proprietário): segunda a sábado, 2 h por dia do Dia 1 ao Dia 10; próximas faixas a decidir.
 describe('Estudar',()=>{
- it('2 h em cada um dos 10 primeiros dias; nada antes do Dia 1',()=>{
+ it('2 h de segunda a sábado nos 10 primeiros dias; domingo e antes do Dia 1 sem estudo',()=>{
   expect(studyMinutes('2026-12-31')).toBeNull();expect(routineItems('estudo','2026-12-31')).toEqual([]);
   expect(summaries(emptyData(),'2026-12-31').estudo.status).toBe('Não programado');
-  for(let i=0;i<10;i++)expect(routineItems('estudo',addDays('2027-01-01',i)).map(x=>x.name),`Dia ${i+1}`).toEqual(['Estudar 2 h']);
+  for(let i=0;i<10;i++)expect(routineItems('estudo',addDays('2027-01-01',i)).map(x=>x.name),`Dia ${i+1}`).toEqual(i===2||i===9?[]:['Estudar 2 h']); // 03/01 e 10/01 são domingos
+  expect(summaries(emptyData(),'2027-01-03').estudo.status).toBe('Não programado');
  });
  it('sem faixa nova vale a última; uma faixa nova só muda dali em diante',()=>{
   expect(studyMinutes('2027-01-11')).toBe(STUDY_PLAN.at(-1)!.minutes);
